@@ -3,6 +3,16 @@
 const flashbacks=screenplay.chapters.map(ch=>({name:ch.title,video:'',music:'',cues:[]}));
 const memory=document.getElementById('memory'),movie=document.getElementById('movie'),music=new Audio();
 let animation=0,run=0;
+const leadPortraits=['kiln','navigator','interpreter','goldsmith','hold','prayer'];
+const supportingPortraits={'阿拉伯商人':'merchant','差役':'clerk','纲首':'captain'};
+function showMemorySpeaker(role, figure, text) {
+ const speaker=document.getElementById('speaker');
+ const portrait=document.getElementById('paper-figure');
+ speaker.textContent=role;
+ portrait.dataset.figure=figure;
+ portrait.hidden=!figure;
+ document.getElementById('captions').textContent=text;
+}
 function playMemory(index){
  window.lastMemoryIndex=index;
  const film=flashbacks[index],token=++run;
@@ -11,19 +21,23 @@ function playMemory(index){
  memory.showModal();document.getElementById('backwater').focus();
  document.getElementById('filmname').textContent=film.name;
  let fallbackTime=performance.now(),started=false,progress=0,progressAt=fallbackTime;
- function fallback(){movie.hidden=true;movie.pause();started=false;fallbackTime=performance.now();document.getElementById('filmstatus').textContent='南宋回闪　／　动态分镜'}
- fallback();
- if(film.video){movie.src=film.video;movie.onerror=fallback;movie.onplaying=()=>{started=true;movie.hidden=false;progressAt=performance.now();document.getElementById('filmstatus').textContent='南宋回闪　／　情境演绎'};movie.onended=()=>memory.close();movie.play().catch(()=>{if(token===run)fallback()})}
+ function fallback(){
+  movie.hidden=true;movie.pause();started=false;fallbackTime=performance.now();
+  if(!memory.querySelector('.crisis')) present();
+ }
  if(film.music){music.src=film.music;music.volume=.55;music.play().catch(()=>{})}
  const chapter=screenplay.chapters[index],next=document.getElementById('nextbeat');
  const beats=chapter.scenes.flatMap((scene,n)=>scene.lines.map((text,j)=>({text,place:scene.place,n,last:j===scene.lines.length-1})));
  const pages=mode==='child'?children[index].map((text,n)=>({text,place:chapter.scenes[n]?.place||chapter.title,n,last:true})):beats;
  let page=0;
  function present(){
-  const beat=pages[page],match=beat.text.match(/^([^　（]{1,12})(?:（[^）]+）)?　[（(]?([^）)]*)[）)]?\s*(.*)$/);
+  const beat=pages[page];
+  const match=beat.text.match(/^([^\s（(]{1,12})(?:[（(]([^）)]+)[）)])?　+(.+)$/s);
   document.getElementById('filmname').textContent=beat.place;
-  document.getElementById('filmstatus').textContent=match?match[1]+'　／　'+chapter.role+' · 情境演绎':chapter.role+'　／　南宋情境演绎';
-  document.getElementById('captions').textContent=match?(match[2]?match[2]+'　':'')+match[3]:beat.text;
+  const isPlayer=match?.[1]==='林溯';
+  const role=isPlayer?(match[2]||chapter.role):(match?.[1]||'旁白');
+  const figure=isPlayer?leadPortraits[index]:match?(supportingPortraits[role]||'guest'):'';
+  showMemorySpeaker(role,figure,match?.[3]||beat.text);
   next.textContent=beat.last?(actions[index][Math.min(beat.n,2)]||'记录观察'):'继续';
   next.hidden=false
  }
@@ -33,7 +47,9 @@ function playMemory(index){
   if(++page>=pages.length||air<=0){memory.close();return}present()
  }
  function crisis(){
-  const [question,...opts]=crises[index];document.getElementById('captions').textContent=question+'　·　请在十秒内决定';
+  const [question,...opts]=crises[index];
+  document.getElementById('filmname').textContent=pages[page].place;
+  showMemorySpeaker('情境抉择','',question+'　·　请在十秒内决定');
   next.hidden=true;
   function resolve(label){clearTimeout(crisisTimer);memory.querySelectorAll('.crisis').forEach(b=>b.remove());addNote(index,label+'（情境推演）');spendAir(3);present()}
   opts.forEach((label,i)=>{const b=document.createElement('button');b.className='crisis choice'+i;b.textContent=label;b.onclick=()=>resolve(label);memory.append(b)});
@@ -41,6 +57,16 @@ function playMemory(index){
  }
  next.onclick=advance;
  if(mode==='intense')crisis();else present();
+ if(film.video){
+  movie.src=film.video;
+  movie.onerror=fallback;
+  movie.onplaying=()=>{
+   started=true;movie.hidden=false;progressAt=performance.now();
+   showMemorySpeaker('','', '');
+  };
+  movie.onended=()=>memory.close();
+  movie.play().catch(()=>{if(token===run)fallback()});
+ }
  function tick(now){
   if(token!==run||!memory.open)return;
   const t=started?movie.currentTime:(now-fallbackTime)/1000;

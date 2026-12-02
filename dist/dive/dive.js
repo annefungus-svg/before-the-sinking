@@ -79,13 +79,24 @@ finds.push(
  {group:5,name:'航线参照器物',p:[16.5,14.58,-3.39]}
 );
 let focusName='';
-const START_PRESSURE_BAR=184;
+const START_PRESSURE_BAR=200;
 const logged=new Set(),sheet=$('sheet'),keys=new Set(),stick={x:0,y:0};let playing=false,yaw=0,pitch=0,air=START_PRESSURE_BAR,focus=-1,finished=false,moveY=0;
 const clamp=T.MathUtils.clamp;cam.rotation.order='YXZ';
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
-function dialog(tag,title,lines,label='继续探索'){keys.clear();stick.x=stick.y=moveY=0;$('tag').textContent=tag;$('heading').textContent=title;$('body').replaceChildren(...lines.map(t=>{let el=document.createElement('p');el.textContent=t;return el}));$('close').textContent=label;if(!sheet.open)sheet.showModal()}
-function enter(){resetTelemetry();resetCampaign();routeIndex=0;playing=true;finished=false;logged.clear();air=START_PRESSURE_BAR;$('air').textContent=air;delete $('opening').dataset.rushed;delete $('opening').dataset.checked;$('count').textContent='00';cam.position.set(45,14.2,1.85);lamp.visible=false;$('lamp').textContent='探灯 · 关';waterLight();yaw=Math.PI/2;pitch=-.08;$('cover').hidden=true;$('instruments').hidden=false;document.body.classList.add('play')}
-let chapter=-1, elapsed=0;
+function dialog(tag,title,lines,label='继续探索'){keys.clear();stick.x=stick.y=moveY=0;$('tag').textContent=tag;$('heading').textContent=title;$('body').replaceChildren(...lines.map(t=>{let el=document.createElement('p');el.textContent=t;return el}));$('close').textContent=label;$('close').hidden=false;if(!sheet.open)sheet.showModal()}
+function enter(){
+ resetTelemetry();resetCampaign();routeIndex=0;playing=true;finished=false;
+ logged.clear();syncClueCount();
+ air=START_PRESSURE_BAR-diveModes[mode].descentCost;
+ $('air').textContent=air;
+ cam.position.set(45,14.2,1.85);lamp.visible=false;$('lamp').textContent='探灯 · 关';
+ waterLight();yaw=Math.PI/2;pitch=-.08;
+ $('cover').hidden=true;$('instruments').hidden=false;
+ $('quest').hidden=mode==='intense';
+ document.body.classList.add('play');
+ showTutorial(0);
+}
+let chapter=-1, elapsed=0, openingTimer=0;
 const radioLines=[
  ['防水对讲机　／　老周','都检查过了？'],
  ['潜水员　／　林溯',`检查过了。气瓶满的，${START_PRESSURE_BAR} bar。`],
@@ -94,7 +105,7 @@ const radioLines=[
 const introduction=[
  ['档案引言　／　南海Ⅰ号','二〇〇七年十二月，广东台山与阳江交界海域。\n八百多年前，一艘商船沉在这里。船体完整，货物还按原位码在舱里。后来，人们从这里清理出十八万件套文物。\n\n它为什么沉，至今没有答案。'],
  ['打捞前夕　／　最后的原貌','三天后，一只五千五百吨的钢沉箱会把整艘船连同泥沙一起托出水面。\n\n这是它沉没以来，最后一次以原来的样子留在海底。'],
- ['任务简报　／　调查员 林溯','本次任务：打捞前最后一次水下调查。\n记录六类遗存：瓷器、香料、钱币与贸易、航海技术、船上生活、航线与文献。\n\n气瓶满压 184 bar。气用完了，就必须上来。']
+ ['任务简报　／　调查员 林溯',`本次任务：打捞前最后一次水下调查。\n记录六类遗存：瓷器、香料、钱币与贸易、航海技术、船上生活、航线与文献。\n\n气瓶满压 ${START_PRESSURE_BAR} bar。请留意余压，及时上浮。`]
 ];
 function playHomeMusic(){const audio=$('homeBgm');audio.volume=.52;audio.play().catch(()=>{})}
 function startHomeMusic(){const audio=$('homeBgm');audio.volume=.52;audio.play().catch(()=>{});const resume=()=>{audio.play().catch(()=>{});removeEventListener('pointerdown',resume);removeEventListener('keydown',resume)};addEventListener('pointerdown',resume,{once:true});addEventListener('keydown',resume,{once:true})}
@@ -106,9 +117,20 @@ function radioStep(){
  $('skipintro').hidden=true;$('proceed').textContent=['回应老周','确认下潜','松手入水'][chapter];
  if(chapter===0){const voice=$('zhouVoice');voice.currentTime=0;voice.play().catch(()=>{})}
 }
-$('start').onclick=()=>{armAlarm();playHomeMusic();$('start').disabled=true;document.body.classList.add('blackcut');setTimeout(()=>{document.body.classList.remove('blackcut');$('start').disabled=false;chapter=-3;$('cover').hidden=true;$('opening').hidden=false;$('log').disabled=true;radioStep()},850)};
+function beginOpening(){
+ armAlarm();playHomeMusic();resetCampaign();logged.clear();syncClueCount();
+ delete $('opening').dataset.rushed;delete $('opening').dataset.checked;
+ $('start').disabled=true;$('show-project').disabled=true;
+ document.body.classList.add('blackcut');
+ openingTimer=setTimeout(()=>{
+  openingTimer=0;
+  document.body.classList.remove('blackcut');
+  $('start').disabled=false;$('show-project').disabled=false;
+  chapter=-3;$('cover').hidden=true;$('opening').hidden=false;$('log').disabled=true;radioStep();
+ },850);
+}
 $('skipintro').onclick=()=>{chapter=0;radioStep()};
-function surfaceReveal(){cam.far=420;cam.updateProjectionMatrix();chapter=-1;$('opening').hidden=true;$('log').disabled=false;document.body.classList.remove('descending');scene.fog.density=.035;fadeHomeMusic();enter();spendAir(10);$('air').textContent=Math.ceil(air)}
+function surfaceReveal(){cam.far=420;cam.updateProjectionMatrix();chapter=-1;$('opening').hidden=true;$('log').disabled=false;document.body.classList.remove('descending');scene.fog.density=.035;fadeHomeMusic();enter()}
 $('proceed').onclick=()=>{
  if(chapter<0){chapter++;if(chapter===0){radioStep()}else radioStep();return}
  if(chapter===3){surfaceReveal();return}
@@ -137,12 +159,42 @@ function descent(dt){
  $('channel').textContent=(radio?'防水对讲机 · '+(stage===0?'林溯':'老周')+'　／　':'')+(27.8*e).toFixed(1)+' m';
  if(t>=1)surfaceReveal()
 }
-$('close').onclick=()=>sheet.close();sheet.onclose=()=>{if(finished){playing=false;finished=false;$('cover').hidden=false;$('instruments').hidden=true;document.body.classList.remove('play')}};
-$('log').onclick=()=>dialog('FIELD NOTES','调查手记',logged.size?[...logged].map(i=>caseNote(i)):['靠近舱内器物，面向它记录第一条观察。'],playing?'继续探索':'返回');
-function finish(){resetTelemetry();openBoard()}
+$('close').onclick=()=>sheet.close();
+function restoreCover(){
+ playing=false;
+ finished=false;
+ showTutorial(-1);
+ $('cover').hidden=false;
+ $('instruments').hidden=true;
+ document.body.classList.remove('play');
+ if($('homeBgm').paused)playHomeMusic();
+}
+function finish(){
+ if(caseClosing)return;
+ if(air<=0){forcedAscent();return}
+ ascentOutcome='voluntary';
+ playing=false;
+ showTutorial(-1);
+ resetTelemetry();
+ openBoard();
+}
 $('finish').onclick=finish;
-function inspect(){if(!playing||sheet.open||memory.open||focus<0)return;logged.add(focus);addNote(focus,focusName);$('count').textContent=String(logged.size).padStart(2,'0');keys.clear();stick.x=stick.y=moveY=0;spendAir(9);playMemory(focus)}
-$('inspect').onclick=inspect;$('lamp').onclick=()=>{lamp.visible=!lamp.visible;$('lamp').textContent='探灯 · '+(lamp.visible?'开':'关')};
+function inspect(){
+ if(!playing||sheet.open||memory.open||focus<0)return;
+ logged.add(focus);
+ addNote(focus,focusName);
+ syncClueCount();
+ showTutorial(-1);
+ keys.clear();stick.x=stick.y=moveY=0;
+ spendAir(9);
+ playMemory(focus);
+}
+$('inspect').onclick=inspect;
+$('lamp').onclick=()=>{
+ lamp.visible=!lamp.visible;
+ $('lamp').textContent='探灯 · '+(lamp.visible?'开':'关');
+ if(lamp.visible&&tutorialStage===0)showTutorial(1);
+};
 let pointer=null,lastX,lastY;
 canvas.onpointerdown=e=>{if(!playing||sheet.open||memory.open)return;pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(pointer)};
 canvas.onpointermove=e=>{if(e.pointerId!==pointer)return;yaw-=(e.clientX-lastX)*.005;pitch=clamp(pitch-(e.clientY-lastY)*.004,-1.32,1.32);lastX=e.clientX;lastY=e.clientY};canvas.onlostpointercapture=()=>pointer=null;
@@ -153,6 +205,31 @@ addEventListener('keydown',e=>{if(!playing||sheet.open||memory.open)return;keys.
 const direction=new T.Vector3(),offset=new T.Vector3(),test=new T.Vector3(),ray=new T.Ray(),hit=new T.Vector3();
 const artifactNames=new Set(['Qingbai bowl','Unglazed rim','Inscribed silver ingot','Stamped gold leaf','Nested weighing weights','Dehua powder box','Displaced box lid','Inscribed utensil','Navigation dial','Corroded needle','Bearing observation post','Survey bearing reference','Spice concretion','Route reference vessel','Second observation shelf']);
 const cargoBounds=ship.root.children.filter(m=>artifactNames.has(m.name)).map(m=>new T.Box3().setFromObject(m));
+const glowGroups=[
+ ['Qingbai bowl','Unglazed rim'],['Detached bulkhead plank','Navigation dial','Corroded needle'],
+ ['Storage jar','Spice concretion'],['Stamped gold leaf','Inscribed silver ingot','Nested weighing weights'],
+ ['Dehua powder box','Displaced box lid','Inscribed utensil'],
+ ['Bearing observation post','Survey bearing reference','Route reference vessel']
+];
+const clueGlowMaterial=new T.MeshBasicMaterial({
+ color:0xffd98b,transparent:true,opacity:.32,depthWrite:false,
+ blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2
+});
+const clueGlows=glowGroups.flatMap((names,index)=>ship.root.children.filter(item=>names.includes(item.name)).map(item=>{
+ const glow=new T.Mesh(item.geometry,clueGlowMaterial);
+ glow.matrixAutoUpdate=false;
+ glow.matrix.copy(item.matrixWorld);
+ glow.visible=false;
+ scene.add(glow);
+ return {glow,index,point:new T.Vector3().setFromMatrixPosition(item.matrixWorld)};
+}));
+function highlightClues(){
+ clueGlowMaterial.opacity=mode==='child'?.53:.32;
+ for(const {glow,index,point} of clueGlows){
+  offset.copy(point).sub(cam.position);
+  glow.visible=mode!=='intense'&&lamp.visible&&!logged.has(index)&&offset.lengthSq()<81&&offset.normalize().dot(direction)>.83;
+ }
+}
 function move(axis,amount){if(!amount)return;test.copy(cam.position);test[axis]+=amount;if(Math.abs(test.x)>850||Math.abs(test.z)>850||test.y>41)return;test.y=Math.max(test.y,bedHeight(test.x,test.z)+eyeClearance);if(boxes.some(b=>b.distanceToPoint(test)<.28)||cargoBounds.some(b=>b.distanceToPoint(test)<.22))return;cam.position.copy(test)}
 const shallows=new T.Color(0x296074), deep=new T.Color(0x081920), hold=new T.Color(0x020508);
 function waterLight(){
@@ -194,9 +271,13 @@ function update(dt){
  $('inspect').hidden=focus<0;
  $('guide').textContent=focus>=0?focusName:'';
  $('guide').parentElement.hidden=focus<0;
- trackRoute();
+ if(mode!=='intense')trackRoute();
+ highlightClues();
  updateProximity();
  updateTelemetry();
- const effort=Math.hypot(f,s)+Math.abs(moveY);if(effort>.08)air=Math.max(0,air-dt*(effort>1.2?.32:.16));$('depth').textContent=(42-cam.position.y).toFixed(1);$('air').textContent=Math.ceil(air);checkReserve()
+ const effort=Math.hypot(f,s)+Math.abs(moveY)+Number(keys.has('KeyR')||keys.has('KeyF'));
+ if(mode==='intense')spendAir(dt*(effort>.08?.58:.18));
+ else if(effort>.08)spendAir(dt*(effort>1.2?.32:.16));
+ $('depth').textContent=(42-cam.position.y).toFixed(1);$('air').textContent=Math.ceil(air);checkReserve();
 }
 let previous=performance.now();function frame(now){const frameDelta=(now-previous)/1000,dt=Math.min(.05,frameDelta);previous=now;if(chapter===3)descent(Math.max(0,frameDelta));else if(playing&&!sheet.open&&!memory.open)update(dt);dust.position.y=Math.sin(now*.00015)*.3;if(playing||chapter===3)renderer.render(scene,cam);requestAnimationFrame(frame)}requestAnimationFrame(frame);
