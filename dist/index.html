@@ -1,10 +1,139 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>沉没之前 · 水下调查</title><link rel="stylesheet" href="dive/dive.css">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>沉没之前 · 水下调查</title><link rel="stylesheet" href="dive/dive.css"><link rel="stylesheet" href="dive/presentation.css">
 <canvas id="sea" aria-label="第一人称沉船调查"></canvas><div class="shade"></div>
-<header><button id="log">手记 <b id="count">00</b></button></header>
-<main id="cover"><canvas id="chart" aria-hidden="true"></canvas><div class="titleblock"><small>FIELD EXPEDITION　/　南海Ⅰ号</small><h1>沉没之前</h1><div class="latin">Before the Sinking</div><p>二〇〇七年，南海。<br>整体打捞前夕，你接到了最后一次水下调查任务。</p><button class="primary" id="start">开始游戏</button></div></main>
+<button class="quick-result" type="button" data-quick-result>演示 · 气量耗尽</button>
+<button id="toggle-fullscreen" type="button" aria-pressed="false" hidden>⛶ 全屏</button>
+<span id="fullscreen-status" role="status" hidden></span>
+<header><button id="log">调查手记 <b id="count">0 / 6</b></button></header>
+<main id="cover"><canvas id="chart" aria-hidden="true"></canvas><div class="titleblock"><small>FIELD EXPEDITION　/　南海Ⅰ号</small><h1>沉没之前</h1><div class="latin">Before the Sinking</div><p>二〇〇七年，南海。<br>整体打捞前夕，你接到了最后一次水下调查任务。</p><button class="primary" id="start">开始游戏</button><button id="show-project" type="button">项目展示</button></div></main>
 <section id="opening" hidden><small id="channel"></small><p id="line" aria-live="polite"></p><button id="proceed" class="primary">继续</button><button id="skipintro" hidden>略过引言</button></section>
 <audio id="homeBgm" preload="auto" autoplay loop src="media/Tide_of_the_Southern_Sun.mp3"></audio><audio id="zhouVoice" preload="auto" src="media/老周台词_高冷沉稳_对讲机.wav"></audio>
 <section id="instruments" hidden><div class="cross">·</div><div id="quest"><small>调查航标</small><strong id="objective"></strong><span id="way"></span></div><aside id="console"><small>潜水电脑　/　DIVE</small><div><span>深度</span><strong id="depth"></strong> m</div><div><span>瓶压</span><strong id="air"></strong> bar</div><div class="pulse"><span>心率</span><strong id="bpm">76</strong> bpm</div><canvas id="ecg" width="280" height="24" aria-hidden="true"></canvas></aside><button id="radar" aria-label="放大舱区地图" aria-expanded="false"><canvas id="navmap" width="400" height="400"></canvas><span>舱区图　⌖</span></button><div id="nearhint" role="status" hidden></div><section id="contact" aria-live="polite" hidden><small id="rx"></small><p id="message"></p><button id="reply" hidden>回复老周</button></section><div class="pad" id="pad"><i></i></div><div class="controls" title="电脑使用 WASD 移动、拖动转向、R/F 升降、E 记录；手机使用左侧摇杆，拖动画面转向。"><button id="rise">上浮 ↑</button><button id="sink">下潜 ↓</button><button id="lamp">探灯 · 关</button></div><div class="prompt"><span id="guide"></span><button id="inspect" hidden>观察</button></div><button id="finish">结束调查</button></section>
 
-<dialog id="sheet"><small id="tag"></small><h2 id="heading"></h2><div id="body"></div><button class="primary" id="close">返回</button></dialog>
-<script src="dive/three.min.js"></script><script src="dive/maps.js"></script><script src="dive/ship.js"></script><dialog id="memory"><canvas id="reel"></canvas><video id="movie" playsinline hidden></video><div class="cinema"><small id="filmstatus"></small><h2 id="filmname"></h2><p id="captions"></p></div><button id="nextbeat"></button><button id="backwater">返回水下</button><div id="white"></div></dialog><script src="dive/script.js"></script><script src="dive/reels.js"></script><script src="dive/dive.js"></script><script src="dive/instruments.js"></script><script src="dive/campaign.js"></script></html>
+<section id="dive-tutorial" aria-label="操作引导" hidden>
+  <small id="tutorial-step"></small><p id="tutorial-copy" role="status"></p>
+  <button id="dismiss-tutorial" type="button" hidden>知道了</button>
+</section>
+<button id="demo-clue" type="button" hidden>演示 · 靠近香料罐</button>
+<dialog id="sheet" aria-labelledby="heading">
+  <div class="sheet-tools"><button class="quick-result" type="button" data-quick-result>演示 · 气量耗尽</button></div>
+  <small id="tag"></small><h2 id="heading"></h2><div id="body"></div><button class="primary" id="close">返回</button>
+</dialog>
+<dialog id="memory">
+  <canvas id="reel"></canvas><video id="movie" playsinline hidden></video>
+  <button class="quick-result" type="button" data-quick-result>演示 · 气量耗尽</button>
+  <div id="paper-figure" aria-hidden="true" hidden></div>
+  <div class="cinema"><small id="filmstatus">南宋回闪 · 情境演绎</small><h2 id="filmname"></h2><strong id="speaker"></strong><p id="captions"></p></div>
+  <button id="nextbeat"></button><button id="backwater">返回水下</button><div id="white"></div>
+</dialog>
+<dialog id="settlement" aria-labelledby="settlement-title">
+  <div class="settlement-light" aria-hidden="true"></div>
+  <div class="settlement-frame" aria-hidden="true"></div>
+  <div class="settlement-ring" aria-hidden="true"></div>
+  <div id="settlement-particles" aria-hidden="true"></div>
+  <div class="settlement-content">
+    <span class="settlement-kicker">紧急上浮 · 沉船调查档案</span>
+    <p class="settlement-pressure"><strong>0</strong> bar <span>瓶压归零</span></p>
+    <h2 id="settlement-title" tabindex="-1">调查结算</h2>
+    <p id="settlement-evidence"></p>
+  </div>
+  <button type="button" id="settlement-next">跳过动画 · 前往展厅 →</button>
+</dialog>
+<dialog id="project-deck" aria-label="沉没之前 · 项目展示">
+  <div class="deck-header">
+    <div class="deck-brand">沉没之前 <span>／ 项目汇报</span></div>
+    <div class="deck-tools">
+      <button type="button" data-quick-result>气量耗尽演示</button>
+      <button type="button" id="deck-fullscreen" aria-pressed="false" hidden>⛶ 全屏</button>
+      <button type="button" id="deck-exit">退出展示</button>
+    </div>
+  </div>
+  <div class="deck-stage">
+    <section class="deck-slide deck-intro" data-page="项目概述" hidden>
+      <div class="deck-copy">
+        <p class="deck-eyebrow">南海Ⅰ号 · 数字叙事游戏</p>
+        <h2 tabindex="-1">沉没之前</h2>
+        <p class="deck-english" lang="en">Before the Sinking</p>
+        <p class="deck-lead">在沉船整体打捞前，完成最后一次水下调查。每发现一件器物，就离它曾经所在的世界近一点。</p>
+        <button type="button" class="deck-action" data-deck-to="1">开始项目汇报 <span aria-hidden="true">→</span></button>
+        <p class="deck-meta">第一人称探索 <i></i> 六类线索 <i></i> 三种体验模式</p>
+      </div>
+    </section>
+    <section class="deck-slide deck-background" data-page="项目背景" hidden>
+      <div class="deck-copy">
+        <p class="deck-eyebrow">项目背景</p>
+        <h2 tabindex="-1">展柜里的一只碗，<br>曾经怎样上船？</h2>
+        <p class="deck-lead">南海Ⅰ号的出水器物，让观众有机会理解宋代的生产、贸易和船上生活。游戏从一件具体器物出发，把这些关系变成一条可亲自探索的路径。</p>
+      </div>
+      <figure class="deck-background-card">
+        <img src="media/harbour-cover.jpg" alt="项目概念图，前景为瓷器，后方为水下船体">
+        <figcaption><b>以芒口瓷碗为例</b><span>观察无釉的碗口 → 回看窑场覆烧 → 联系批量生产与海运。</span></figcaption>
+      </figure>
+    </section>
+    <section class="deck-slide deck-demo" data-page="实机演示" hidden>
+      <div class="deck-copy">
+        <p class="deck-eyebrow">实机演示</p>
+        <h2 tabindex="-1">从香料罐进入<br>泉州码头</h2>
+        <ol class="deck-route">
+          <li><b>水下</b> 开探灯，看舱区图，观察香料罐。</li>
+          <li><b>回闪</b> 看市舶司通事怎样解释抽解与博买。</li>
+          <li><b>展厅</b> 用现场快捷结算带着线索回到展厅。</li>
+        </ol>
+        <button type="button" class="deck-action" id="deck-launch">进入游戏演示 <span aria-hidden="true">→</span></button>
+      </div>
+      <figure class="deck-portrait">
+        <img src="media/quanzhou-interpreter.webp" alt="项目剪纸立绘，手持货单的市舶司通事">
+        <figcaption>游戏角色 <strong>市舶司通事</strong></figcaption>
+      </figure>
+    </section>
+    <section class="deck-slide deck-meaning" data-page="项目意义" hidden>
+      <div class="deck-copy">
+        <p class="deck-eyebrow">项目意义</p>
+        <h2 tabindex="-1">让观众用证据<br>形成自己的判断</h2>
+        <p class="deck-lead">回到展厅后，玩家可以用手记解释自己的判断，也可以在证据不足时选择「保持未知」。</p>
+      </div>
+      <div class="deck-meaning-grid">
+        <article><span>01</span><b>文化传播</b><p>把生产、贸易与航海活动放回器物原来的使用情境。</p></article>
+        <article><span>02</span><b>研学教育</b><p>区分现场观察、情境演绎和证据能支持的推断。</p></article>
+        <article><span>03</span><b>展厅衔接</b><p>带着在游戏里产生的问题，到展柜前比对真实展品。</p></article>
+      </div>
+    </section>
+    <section class="deck-slide deck-example" data-page="项目亮点" hidden>
+      <div class="deck-copy">
+        <p class="deck-eyebrow">项目亮点 · 可点选的手记示例</p>
+        <h2 tabindex="-1">看见什么，<br>能说明什么？</h2>
+        <p class="deck-lead">从器物观察到历史回闪，再把证据边界记进手记。</p>
+        <div class="deck-examples" aria-label="手记示例">
+          <button type="button" data-example="spice" aria-pressed="true">香料罐</button>
+          <button type="button" data-example="bowl" aria-pressed="false">芒口瓷碗</button>
+          <button type="button" data-example="plank" aria-pressed="false">隔舱木板</button>
+        </div>
+      </div>
+      <article id="deck-case" aria-live="polite">
+        <i id="deck-object" class="clue-silhouette" aria-hidden="true"></i>
+        <h3 id="deck-case-title"></h3>
+        <dl id="deck-case-details"></dl>
+      </article>
+    </section>
+    <section class="deck-slide deck-marketing" data-page="营销方案" hidden>
+      <div class="deck-copy">
+        <p class="deck-eyebrow">营销方案</p>
+        <h2 tabindex="-1">从扫码试玩，<br>走到展柜前</h2>
+        <p class="deck-lead">拟以广东海上丝绸之路博物馆为合作对象，先用 2–3 件展品试点「线上调查 → 线下核物」。</p>
+      </div>
+      <div class="deck-journey">
+        <article><span>01 / 触达</span><b>线索卡与短片</b><p>在文博、高校与亲子渠道发布线索卡、实机短片和试玩入口。</p></article>
+        <article><span>02 / 试玩</span><b>三档体验</b><p>按受众推荐标准研学、儿童探索或刺激模式，关注试玩完成率。</p></article>
+        <article><span>03 / 到馆</span><b>带清单去核物</b><p>拟从瓷器等代表性展品试点，让玩家比对器形、观察细节，并收集参观反馈。</p></article>
+      </div>
+      <p class="deck-meta">后续规划 · 馆际联动、文创与主题活动、VR／MR 展陈</p>
+    </section>
+  </div>
+  <nav class="deck-footer" aria-label="项目展示翻页">
+    <button type="button" id="deck-prev">← 上一页</button>
+    <div class="deck-pages"><div id="deck-dots"></div><span id="deck-page-number" role="status"></span></div>
+    <button type="button" id="deck-next">下一页 →</button>
+  </nav>
+  <span id="deck-fullscreen-status" role="status" hidden></span>
+</dialog>
+<script src="dive/three.min.js"></script><script src="dive/maps.js"></script><script src="dive/ship.js"></script>
+<script src="dive/script.js"></script><script src="dive/reels.js"></script><script src="dive/dive.js"></script><script src="dive/instruments.js"></script><script src="dive/campaign.js"></script><script src="dive/experience.js"></script><script src="dive/presentation.js"></script></html>

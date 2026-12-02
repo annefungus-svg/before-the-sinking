@@ -1,5 +1,7 @@
 // V12.2 reader, exploration costs and the museum conclusion share one run.
-let mode='standard',ascentPlayed=false,caseClosing=false,crisisTimer=0;
+let mode='standard',ascentPlayed=false,caseClosing=false,crisisTimer=0,ascentTimer=0;
+let ascentOutcome='';
+const settlement=$('settlement');
 const notes=new Map();
 const reserveWarnings=new Set();
 const actions=[
@@ -14,9 +16,9 @@ const crises=[
 const traceNames=[
  ['火照试片','五窑口与外销器形','船舱装载'],['隔舱与船型','星、日与指南针','季风与返航'],['码头抽解','香料用途','香料税与博买'],['临安金铺款识','天秤与砝码','货币与信用'],['钥匙交接','数货与馄饨','未复核的交班（情境演绎）'],['祈风石刻','公凭与贸易文献','船艏朝向']
 ];
-function resetCampaign(){ascentPlayed=false;notes.clear();reserveWarnings.clear();caseClosing=false;clearTimeout(crisisTimer)}
+function resetCampaign(){ascentPlayed=false;ascentOutcome='';notes.clear();reserveWarnings.clear();caseClosing=false;clearTimeout(crisisTimer);clearTimeout(ascentTimer)}
 function spendAir(cost){air=Math.max(0,air-cost*(mode==='child'?.5:1))}
-function caseNote(i){return cards[i].name+'　'+cards[i].text+'　'+(notes.get(i)||[]).join('、')+'。'+cards[i].limit}
+function caseNote(i){const observations=(notes.get(i)||[]).join('、');return [cards[i].name,cards[i].text,observations&&'补充记录：'+observations,cards[i].limit].filter(Boolean).join('　')}
 function addNote(i,text){const list=notes.get(i)||[];if(!list.includes(text))list.push(text);notes.set(i,list)}
 function checkReserve(){
  if(caseClosing||memory.open||sheet.open)return;
@@ -26,9 +28,65 @@ function checkReserve(){
  }
 }
 function forcedAscent(){
- if(caseClosing)return;caseClosing=true;playing=false;
- panel('潜水电脑　／　气量耗尽','自动上浮',['余压归零。系统已启动紧急上浮程序，3 秒后将进入调查结案。'],[]);
- setTimeout(()=>{sheet.close();caseClosing=false;ascentPlayed=true;openBoard()},3000)
+ if(!caseClosing)playSettlement();
+}
+function playSettlement(){
+ if(settlement.open)return;
+ if($('project-deck').open){
+  projectRun=true;
+  $('project-deck').close();
+ }
+ const startingFromCover=!$('cover').hidden;
+ if(startingFromCover){resetCampaign();logged.clear()}
+ clearTimeout(openingTimer);
+ clearTimeout(crisisTimer);
+ clearTimeout(ascentTimer);
+ chapter=-1;
+ playing=false;
+ ascentOutcome='depleted';
+ showTutorial(-1);
+ caseClosing=true;
+ finished=false;
+ air=0;
+ $('air').textContent='0';
+ $('start').disabled=false;
+ $('show-project').disabled=false;
+ $('zhouVoice').pause();
+ $('homeBgm').pause();
+ document.body.classList.remove('blackcut','descending');
+ $('opening').hidden=true;
+ $('rush')?.remove();
+ $('log').disabled=false;
+ $('cover').hidden=true;
+ $('instruments').hidden=true;
+ keys.clear();
+ stick.x=stick.y=moveY=0;
+ resetTelemetry();
+ if(memory.open)memory.close();
+ if(sheet.open)sheet.close();
+ $('settlement-evidence').textContent='已记录 '+logged.size+' / '+cards.length+' 类线索';
+ settlement.showModal();
+ $('settlement-title').focus();
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1000:3500;
+ ascentTimer=setTimeout(finishSettlement,duration);
+}
+function finishSettlement(){
+ if(!settlement.open)return;
+ clearTimeout(ascentTimer);
+ settlement.close();
+ ascentPlayed=true;
+ openBoard();
+}
+for(const button of document.querySelectorAll('[data-quick-result]'))button.addEventListener('click',playSettlement);
+$('settlement-next').onclick=finishSettlement;
+settlement.addEventListener('cancel',event=>{event.preventDefault();finishSettlement()});
+for(let index=0;index<28;index++){
+ const particle=document.createElement('i');
+ particle.style.setProperty('--x',((index*37)%100)+'%');
+ particle.style.setProperty('--y',(42+(index*29)%65)+'%');
+ particle.style.setProperty('--delay',((index%8)*.14)+'s');
+ particle.style.setProperty('--size',(2+index%4)+'px');
+ $('settlement-particles').append(particle);
 }
 function panel(tag,title,lines,choices){
  dialog(tag,title,lines);$('close').hidden=true;
@@ -48,24 +106,30 @@ function openBoard(){
  }
  const entries=cards.map((c,i)=>logged.has(i)?caseNote(i):c.name+'　·　此次未调查（未取得观察记录）');
  const options=mode==='child'?[0,1,2,4]:[0,1,2,3,4,5];
- panel('博物馆　／　调查手记','沉船为什么沉没？',['已记录 '+logged.size+'／'+cards.length+' 类遗存。线索只能说明“船上有什么”，不能单独证明沉没原因。','讲解员：「请先选择一个可能性；随后可查看每类线索的原始观察与证据边界。」'],[['查看线索详情',()=>panel('博物馆　／　线索详情','已记录与未记录',[...entries],[['返回判断',openBoard]])],...options.map(i=>[screenplay.ends[i].title,()=>readEnding(i)])])
+ const reason=ascentOutcome==='depleted'?'气量耗尽 · 紧急上浮':'主动上浮';
+ panel('博物馆　／　调查手记','沉船为什么沉没？',[
+  reason+'，本局记录 '+logged.size+' / '+cards.length+' 类线索。',
+  '讲解员：「请选一个可能性，也可以选择保持未知，再看看你手头的证据能说明什么。」'
+ ],[['查看线索详情',()=>panel('博物馆　／　线索详情','已记录与未记录',entries,[['返回判断',openBoard]])],...options.map(i=>[screenplay.ends[i].title,()=>readEnding(i)])]);
+ sheet.dataset.view='museum';
 }
 function readEnding(i){
  const ending=screenplay.ends[i];
  const short=['瓷器很多。要知道是否超载，还要知道船能装多重。','风浪可能有关。我们还缺少那天海况的证据。','也许碰到了礁石。还需要找到撞击的痕迹。','','我们还不知道。等有了新的证据，再来看看。'];
- panel('展厅　／　结案讨论',ending.title,mode==='child'?[short[i]]:ending.lines,[['回到线索板',openBoard],['走进保护现场',()=>epilogue(0)]])
+ const config=diveModes[mode];
+ const enough=logged.size>=config.minimum;
+ const returned=mode!=='intense'||ascentOutcome==='voluntary';
+ const result=enough&&returned?'任务达成':'已完成结案，本局任务条件未全部满足';
+ const choices=[['回到线索板',openBoard],['走进保护现场',()=>epilogue(0)]];
+ if(projectRun)choices.unshift(['继续项目展示 →',resumeProject]);
+ panel('展厅　／　结案讨论',ending.title,[result+' · '+config.label,...(mode==='child'?[short[i]]:ending.lines)],choices);
 }
 function epilogue(step){
  const sequence=mode==='child'?[0,1,4]:[0,1,2,3,4,5];
  if(step<sequence.length){const scene=screenplay.epilogue[sequence[step]];sheet.dataset.view='museum';panel('馆藏纪事　／　'+(step+1)+' · '+sequence.length,scene.place,scene.lines,[['继续',()=>epilogue(step+1)]]);return}
- panel('调查结束','沉没之前，是一个活过的世界。',[...screenplay.closing.slice(1).map(s=>s.replace('这些都是真的——因为它们留下了证据。','器物与文献提供历史依据，具体人物和对白属于情境演绎。'))],[['结束本次调查',()=>{finished=true;caseClosing=false;sheet.close()}],['重看线索板',openBoard]])
+ const choices=[['结束本次调查',returnToCover],['重看线索板',openBoard]];
+ if(projectRun)choices.unshift(['继续项目展示 →',resumeProject]);
+ panel('调查结束','沉没之前，是一个活过的世界。',[...screenplay.closing.slice(1).map(s=>s.replace('这些都是真的——因为它们留下了证据。','器物与文献提供历史依据，具体人物和对白属于情境演绎。'))],choices)
 }
 sheet.addEventListener('cancel',e=>{if(caseClosing)e.preventDefault()});
-sheet.addEventListener('close',()=>{delete sheet.dataset.view;$('close').hidden=false});
-function setupDive(){
- const tray=document.createElement('div');tray.id='mode';tray.setAttribute('role','group');tray.setAttribute('aria-label','体验模式');
- const choices=[['standard','标准研学','完整史料与情境演绎'],['child','儿童探索','更短文字与引导'],['intense','限时调查','加入时间压力']];
- for(const [value,label,detail] of choices){const button=document.createElement('button');button.className='mode-card';button.dataset.mode=value;button.innerHTML='<b>'+label+'</b><small>'+detail+'</small>';button.onclick=()=>{mode=value;tray.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));};tray.append(button)}
- tray.firstChild.classList.add('active');$('opening').append(tray)
-}
-setupDive();
+sheet.addEventListener('close',()=>{if(!sheet.open)delete sheet.dataset.view});

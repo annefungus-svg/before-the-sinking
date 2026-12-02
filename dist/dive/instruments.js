@@ -40,7 +40,13 @@ $('reply').onclick=()=>{
  if(radioQueue){if(++radioAt<radioQueue.length){paintRadio();return}radioQueue=null;$('contact').hidden=true;return}
  repliedAt=performance.now();$('rx').textContent='防水对讲机　／　林溯';$('message').textContent='收到，我没事。继续调查。';$('reply').hidden=true;
 };
-$('radar').onclick=()=>{const big=$('radar').classList.toggle('expanded');$('radar').setAttribute('aria-expanded',String(big));$('radar').setAttribute('aria-label',big?'收起舱区地图':'放大舱区地图');drawNavigation()};
+$('radar').onclick=()=>{
+ const big=$('radar').classList.toggle('expanded');
+ $('radar').setAttribute('aria-expanded',String(big));
+ $('radar').setAttribute('aria-label',big?'收起舱区地图':'放大舱区地图');
+ drawNavigation();
+ if(big&&tutorialStage===1)showTutorial(2);
+};
 function drawNavigation(){
  const c=$('navmap'),g=c.getContext('2d'),size=c.width,big=$('radar').classList.contains('expanded');
  // Fit the route and diver together even after swimming away from the wreck.
@@ -51,10 +57,12 @@ function drawNavigation(){
  g.clearRect(0,0,size,size);g.fillStyle='#0c2427';g.fillRect(0,0,size,size);
  g.strokeStyle='#244144';g.lineWidth=1;g.beginPath();for(let j=0;j<size;j+=32){g.moveTo(j,0);g.lineTo(j,size);g.moveTo(0,j);g.lineTo(size,j)}g.stroke();
  g.fillStyle='#62756c';for(const b of boxes){if(b.min.y>cam.position.y+.4||b.max.y<cam.position.y-.4)continue;g.fillRect(X(b.min.x),Y(b.min.z),Math.max(2,(b.max.x-b.min.x)*zoom),Math.max(2,(b.max.z-b.min.z)*zoom))}
- g.strokeStyle='#ccba83';g.lineWidth=3;g.setLineDash([7,6]);g.beginPath();g.moveTo(X(45),Y(1.85));for(const [x,,z] of trail)g.lineTo(X(x),Y(z));g.stroke();g.setLineDash([]);
- if(logged.size<cards.length){g.save();const gx=(trail[routeIndex][0]-midX)*zoom,gy=(trail[routeIndex][2]-midZ)*zoom;const factor=Math.min(1,size*.42/(Math.hypot(gx,gy)||1));g.translate(size/2+gx*factor,size/2+gy*factor);g.rotate(Math.PI/4);g.strokeStyle='#ffe29a';g.lineWidth=3;g.strokeRect(-8,-8,16,16);g.restore()}
+ if(mode!=='intense'){
+  g.strokeStyle='#ccba83';g.lineWidth=3;g.setLineDash([7,6]);g.beginPath();g.moveTo(X(45),Y(1.85));for(const [x,,z] of trail)g.lineTo(X(x),Y(z));g.stroke();g.setLineDash([]);
+  if(logged.size<cards.length){g.save();const gx=(trail[routeIndex][0]-midX)*zoom,gy=(trail[routeIndex][2]-midZ)*zoom;const factor=Math.min(1,size*.42/(Math.hypot(gx,gy)||1));g.translate(size/2+gx*factor,size/2+gy*factor);g.rotate(Math.PI/4);g.strokeStyle='#ffe29a';g.lineWidth=3;g.strokeRect(-8,-8,16,16);g.restore()}
+ }
  g.save();g.translate(X(cam.position.x),Y(cam.position.z));g.rotate(-yaw);g.fillStyle='#9bdfd433';g.beginPath();g.moveTo(0,0);g.arc(0,0,30,-2.15,-.99);g.fill();g.fillStyle='#cbfff1';g.beginPath();g.moveTo(0,-12);g.lineTo(9,10);g.lineTo(0,6);g.lineTo(-9,10);g.closePath();g.fill();g.restore();
- if(big){g.fillStyle='#c7d7c8';g.font='14px sans-serif';g.fillText('▲ 你的位置　◇ 当前航标',14,size-14)}
+ if(big){g.fillStyle='#c7d7c8';g.font='14px sans-serif';g.fillText(mode==='intense'?'▲ 你的位置与朝向':'▲ 你的位置　◇ 当前航标',14,size-14)}
 }
 function updateTelemetry(){
  const now=performance.now();if(now-lastPaint<85)return;lastPaint=now;
@@ -74,6 +82,7 @@ let lastHintTick=0,hintUntil=0;
 const hintLines=['游过木台边缘，往下看。低处沙床上，那一圈浅色是碗沿。','从瓷碗向隔舱走两步。看脚下，那块横躺在泥上的断板。','看倒木背后的泥坡。两只罐子的肩和口沿露在外面。','抬灯，往头顶的高木架游。金叶子和砝码就在上面。','斜木板挡住了中层搁板。绕到侧面，找那只白色盒盖。','回到舱内矮柱旁，抬高灯头，复核船艏方向。'];
 function resetProximity(){hintSince.clear();hinted.clear();lastHintTick=0;hintUntil=0;$('nearhint').hidden=true}
 function updateProximity(){
+ if(mode==='intense'||tutorialStage===0||tutorialStage===1){$('nearhint').hidden=true;return}
  const now=performance.now(),dt=Math.min(.5,(now-lastHintTick)/1000);lastHintTick=now;
  if(document.hidden)return;
  const radioBusy=recoveryStart!==null&&now-recoveryStart<8500;
