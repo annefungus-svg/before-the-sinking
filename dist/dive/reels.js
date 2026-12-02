@@ -25,7 +25,7 @@ function playMemory(index){
   movie.hidden=true;movie.pause();started=false;fallbackTime=performance.now();
   if(!memory.querySelector('.crisis')) present();
  }
- if(film.music){music.src=film.music;music.volume=.55;music.play().catch(()=>{})}
+ if(film.music){music.src=film.music;music.volume=.55;if(musicEnabled)music.play().catch(()=>{})}
  const chapter=screenplay.chapters[index],next=document.getElementById('nextbeat');
  const beats=chapter.scenes.flatMap((scene,n)=>scene.lines.map((text,j)=>({text,place:scene.place,n,last:j===scene.lines.length-1})));
  const pages=mode==='child'?children[index].map((text,n)=>({text,place:chapter.scenes[n]?.place||chapter.title,n,last:true})):beats;

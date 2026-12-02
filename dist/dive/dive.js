@@ -107,10 +107,52 @@ const introduction=[
  ['打捞前夕　／　最后的原貌','三天后，一只五千五百吨的钢沉箱会把整艘船连同泥沙一起托出水面。\n\n这是它沉没以来，最后一次以原来的样子留在海底。'],
  ['任务简报　／　调查员 林溯',`本次任务：打捞前最后一次水下调查。\n记录六类遗存：瓷器、香料、钱币与贸易、航海技术、船上生活、航线与文献。\n\n气瓶满压 ${START_PRESSURE_BAR} bar。请留意余压，及时上浮。`]
 ];
-function playHomeMusic(){const audio=$('homeBgm');audio.volume=.52;audio.play().catch(()=>{})}
-function startHomeMusic(){const audio=$('homeBgm');audio.volume=.52;audio.play().catch(()=>{});const resume=()=>{audio.play().catch(()=>{});removeEventListener('pointerdown',resume);removeEventListener('keydown',resume)};addEventListener('pointerdown',resume,{once:true});addEventListener('keydown',resume,{once:true})}
+const homeMusic=$('homeBgm');
+let musicEnabled=true;
+let musicFade=0;
+try{musicEnabled=localStorage.getItem('bts-music')!=='off'}catch{}
+function playHomeMusic(){
+ clearTimeout(musicFade);
+ if(!musicEnabled)return;
+ homeMusic.volume=.52;
+ homeMusic.play().catch(()=>{});
+}
+function playMusicForScreen(){
+ if(!$('cover').hidden||!$('opening').hidden||$('project-deck').open)playHomeMusic();
+}
+function startHomeMusic(){
+ homeMusic.autoplay=false;
+ playHomeMusic();
+ function resume(event){
+  if(event.target.closest?.('.music-toggle'))return;
+  document.removeEventListener('click',resume);
+  playMusicForScreen();
+ }
+ document.addEventListener('click',resume);
+}
 startHomeMusic();
-function fadeHomeMusic(){const audio=$('homeBgm'),step=()=>{audio.volume=Math.max(0,audio.volume-.06);if(audio.volume>.02)setTimeout(step,90);else audio.pause()};step()}
+function fadeHomeMusic(){
+ clearTimeout(musicFade);
+ if(homeMusic.paused)return;
+ function step(){
+  homeMusic.volume=Math.max(0,homeMusic.volume-.06);
+  if(homeMusic.volume>.02)musicFade=setTimeout(step,90);
+  else homeMusic.pause();
+ }
+ step();
+}
+function setMusicEnabled(enabled){
+ musicEnabled=enabled;
+ try{localStorage.setItem('bts-music',enabled?'on':'off')}catch{}
+ clearTimeout(musicFade);
+ if(enabled){
+  playMusicForScreen();
+  if(memory.open&&music.getAttribute('src'))music.play().catch(()=>{});
+ }else{
+  homeMusic.pause();
+  music.pause();
+ }
+}
 function radioStep(){
  if(chapter<0){const [role,text]=introduction[chapter+3];$('channel').textContent=role;$('line').textContent=text;$('proceed').textContent=chapter===-1?'进入对讲':'继续';$('skipintro').hidden=false;return}
  const [role,text]=radioLines[chapter];$('channel').textContent=role;$('line').textContent=text;

@@ -1,7 +1,7 @@
 const projectDeck=$('project-deck');
 const projectSlides=[...projectDeck.querySelectorAll('.deck-slide')];
-const liveSlide=2;
-const resumeSlide=3;
+const liveSlide=projectSlides.findIndex(slide=>slide.classList.contains('deck-demo'));
+const resumeSlide=projectSlides.findIndex(slide=>slide.classList.contains('deck-meaning'));
 let projectPage=0;
 let deckTouch=null;
 
@@ -26,7 +26,7 @@ function showProject(index){
  $('deck-page-number').textContent=String(projectPage+1).padStart(2,'0')+' / '+String(projectSlides.length).padStart(2,'0')+'　'+current.dataset.page;
  $('deck-prev').disabled=projectPage===0;
  $('deck-next').textContent=projectPage===liveSlide?'进入游戏 →':projectPage===projectSlides.length-1?'完成汇报 ✓':'下一页 →';
- if(!projectDeck.open)projectDeck.showModal();
+ if(!projectDeck.open){projectDeck.showModal();playHomeMusic()}
  current.scrollTop=0;
  current.querySelector('h2').focus({preventScroll:true});
 }
@@ -60,6 +60,7 @@ $('deck-prev').onclick=()=>showProject(projectPage-1);
 $('deck-next').onclick=advanceProject;
 $('deck-exit').onclick=finishProject;
 $('deck-launch').onclick=startProjectDemo;
+if($('deck-skip-demo'))$('deck-skip-demo').onclick=()=>showProject(resumeSlide);
 for(const button of projectDeck.querySelectorAll('[data-deck-to]')){
  button.onclick=()=>showProject(Number(button.dataset.deckTo));
 }
@@ -97,15 +98,17 @@ projectStage.addEventListener('touchend',event=>{
 projectStage.addEventListener('touchcancel',()=>{deckTouch=null},{passive:true});
 
 const projectExamples={
- spice:{index:2,shape:'jar',memory:'泉州码头的通事说明抽解与博买，香料成为理解海上贸易的线索。'},
- bowl:{index:0,shape:'bowl',memory:'窑场伙计用火照判断窑温，回闪演示瓷碗生产与装船。'},
- plank:{index:1,shape:'plank',memory:'船上火长向学徒解释分舱如何减缓进水扩散。'}
+ spice:{index:2,shape:'jar',asset:'spice-jar',memory:'泉州码头的通事说明抽解与博买，香料成为理解海上贸易的线索。'},
+ bowl:{index:0,shape:'bowl',asset:'bowl',memory:'窑场伙计用火照判断窑温，回闪演示瓷碗生产与装船。'},
+ plank:{index:1,shape:'plank',asset:'plank',memory:'船上火长向学徒解释分舱如何减缓进水扩散。'}
 };
 const exampleButtons=[...projectDeck.querySelectorAll('[data-example]')];
 function showProjectExample(key){
  const example=projectExamples[key];
  const card=cards[example.index];
- $('deck-object').dataset.shape=example.shape;
+ const object=$('deck-object');
+ if(object instanceof HTMLImageElement)object.src='dive/exhibit-'+example.asset+'.png';
+ else object.dataset.shape=example.shape;
  $('deck-case-title').textContent=card.name;
  const details=$('deck-case-details');
  details.replaceChildren();
@@ -124,3 +127,23 @@ for(const button of exampleButtons)button.onclick=()=>{
   {duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:280,easing:'ease-out'});
 };
 showProjectExample('spice');
+
+const musicControls=[];
+function syncMusicControls(){
+ for(const button of musicControls){
+  button.lastElementChild.textContent=musicEnabled?'音乐开启':'音乐关闭';
+  button.setAttribute('aria-pressed',String(musicEnabled));
+  button.title=musicEnabled?'关闭背景音乐':'开启背景音乐';
+ }
+}
+for(const target of [document.body,projectDeck.querySelector('.deck-tools'),sheet.querySelector('.sheet-tools'),memory,$('settlement'),$('exhibit-viewer')?.querySelector('.viewer-top')].filter(Boolean)){
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='music-toggle';
+ button.setAttribute('aria-label','背景音乐');
+ button.innerHTML='<span aria-hidden="true">♫</span><span></span>';
+ button.onclick=()=>{setMusicEnabled(!musicEnabled);syncMusicControls()};
+ target.prepend(button);
+ musicControls.push(button);
+}
+syncMusicControls();
