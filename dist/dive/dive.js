@@ -97,6 +97,8 @@ const introduction=[
  ['任务简报　／　调查员 林溯','本次任务：打捞前最后一次水下调查。\n记录六类遗存：瓷器、香料、钱币与贸易、航海技术、船上生活、航线与文献。\n\n气瓶满压 184 bar。气用完了，就必须上来。']
 ];
 function playHomeMusic(){const audio=$('homeBgm');audio.volume=.52;audio.play().catch(()=>{})}
+function startHomeMusic(){const audio=$('homeBgm');audio.volume=.52;audio.play().catch(()=>{});const resume=()=>{audio.play().catch(()=>{});removeEventListener('pointerdown',resume);removeEventListener('keydown',resume)};addEventListener('pointerdown',resume,{once:true});addEventListener('keydown',resume,{once:true})}
+startHomeMusic();
 function fadeHomeMusic(){const audio=$('homeBgm'),step=()=>{audio.volume=Math.max(0,audio.volume-.06);if(audio.volume>.02)setTimeout(step,90);else audio.pause()};step()}
 function radioStep(){
  if(chapter<0){const [role,text]=introduction[chapter+3];$('channel').textContent=role;$('line').textContent=text;$('proceed').textContent=chapter===-1?'进入对讲':'继续';$('skipintro').hidden=false;return}
