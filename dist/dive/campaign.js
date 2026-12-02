@@ -28,27 +28,27 @@ function checkReserve(){
  }
 }
 function forcedAscent(){
- if(!caseClosing)playSettlement();
+ if(!caseClosing)playSettlement('depleted');
 }
-function playSettlement(){
+function playSettlement(outcome){
  if(settlement.open)return;
  if($('project-deck').open){
   projectRun=true;
   $('project-deck').close();
  }
  const startingFromCover=!$('cover').hidden;
- if(startingFromCover){resetCampaign();logged.clear()}
+ if(startingFromCover){resetCampaign();logged.clear();air=START_PRESSURE_BAR}
  clearTimeout(openingTimer);
  clearTimeout(crisisTimer);
  clearTimeout(ascentTimer);
  chapter=-1;
  playing=false;
- ascentOutcome='depleted';
+ ascentOutcome=outcome;
  showTutorial(-1);
  caseClosing=true;
  finished=false;
- air=0;
- $('air').textContent='0';
+ if(outcome==='depleted')air=0;
+ $('air').textContent=Math.ceil(air);
  $('start').disabled=false;
  $('show-project').disabled=false;
  $('zhouVoice').pause();
@@ -62,6 +62,7 @@ function playSettlement(){
  keys.clear();
  stick.x=stick.y=moveY=0;
  resetTelemetry();
+ if(exhibitViewer.open)exhibitViewer.close();
  if(memory.open)memory.close();
  if(sheet.open)sheet.close();
  showAscentSettlement();
@@ -79,43 +80,162 @@ museumExhibit.textContent='查看本次展品';
 museumExhibit.setAttribute('aria-label','查看本次展品');
 museumExhibit.onclick=showMuseumExhibits;
 sheet.prepend(museumExhibit);
-function showMuseumExhibits(){
- const acquired=finds.filter(({group,name})=>logged.has(group)&&notes.get(group)?.includes(name));
- const introduction=acquired.length?'点选展品，查看你在水下留下的记录。':'本局还没有记录器物，可以返回线索板完成结案。';
- panel('博物馆　／　展陈演绎','本次调查展品',[introduction],[['返回线索板',openBoard]]);
- if(!acquired.length)return;
- const exhibits=document.createElement('div');
- exhibits.className='museum-exhibits';
- for(const exhibit of acquired){
-  const button=document.createElement('button');
-  button.type='button';
-  const icon=document.createElement('i');
-  icon.className='clue-silhouette';
-  icon.dataset.shape=clueTypes[exhibit.group][1];
-  icon.setAttribute('aria-hidden','true');
-  const name=document.createElement('span');
-  name.textContent=exhibit.name;
-  button.append(icon,name);
-  button.onclick=()=>viewMuseumExhibit(exhibit);
-  exhibits.append(button);
- }
- $('body').insertBefore(exhibits,$('body').lastElementChild);
- exhibits.querySelector('button').focus({preventScroll:true});
+const exhibitAssets={
+ '芒口青白瓷碗':'bowl','隔舱木板':'plank','香料罐':'spice-jar','金叶子':'gold-leaf',
+ '德化粉盒':'powder-box','船艏方位':'bearing','锈结针盘':'needle','凝结香料':'spice',
+ '银铤':'silver','成套砝码':'weights','墨书器具':'utensil','航线参照器物':'route-vessel'
+};
+function exhibitImageUrl(exhibit){return 'dive/exhibit-'+exhibitAssets[exhibit.name]+'.png'}
+function investigatedExhibits(){return finds.filter(({group,name})=>logged.has(group)&&notes.get(group)?.includes(name))}
+function bindHorizontalSwipe(area,move){
+ let start=null;
+ let lastSwipe=0;
+ area.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary||event.button!==0)return;
+  lastSwipe=0;
+  start={id:event.pointerId,x:event.clientX,y:event.clientY};
+ });
+ area.addEventListener('pointercancel',()=>{start=null});
+ area.addEventListener('pointerup',event=>{
+  if(start?.id!==event.pointerId)return;
+  const dx=event.clientX-start.x;
+  const dy=event.clientY-start.y;
+  start=null;
+  if(Math.abs(dx)<36||Math.abs(dx)<Math.abs(dy)*1.3)return;
+  lastSwipe=performance.now();
+  move(dx<0?1:-1);
+ });
+ return ()=>lastSwipe>0&&performance.now()-lastSwipe<500;
 }
-function viewMuseumExhibit(exhibit){
+function animateExhibitChange(element,direction){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(const animation of element.getAnimations())animation.cancel();
+ element.animate([{opacity:.2,translate:direction*24+'px 0'},{opacity:1,translate:'0 0'}],
+  {duration:240,easing:'ease-out'});
+}
+const exhibitViewer=document.createElement('dialog');
+exhibitViewer.id='exhibit-viewer';
+exhibitViewer.setAttribute('aria-labelledby','exhibit-viewer-title');
+exhibitViewer.innerHTML=`
+ <div class="viewer-top">
+  <button type="button" id="viewer-back">← 返回线索板</button>
+  <p>南海Ⅰ号 <span>／</span> 本次展品</p>
+  <button type="button" data-quick-result>一键通关</button>
+ </div>
+ <div class="viewer-stage">
+  <h2 id="exhibit-viewer-title" tabindex="-1"></h2>
+  <button type="button" id="viewer-object" aria-expanded="false" aria-controls="viewer-glass">
+   <img draggable="false" alt="">
+  </button>
+  <p id="viewer-empty" hidden>本局还没有记录展品。</p>
+  <aside id="viewer-glass" aria-label="展品讲解" hidden>
+   <button type="button" id="viewer-close-detail">关闭讲解 ×</button>
+   <h3></h3>
+   <dl></dl>
+  </aside>
+ </div>
+ <nav class="viewer-nav" aria-label="切换展品">
+  <button type="button" id="viewer-prev" aria-label="上一件展品">←</button>
+  <p id="viewer-position" aria-live="polite"></p>
+  <button type="button" id="viewer-next" aria-label="下一件展品">→</button>
+ </nav>`;
+document.body.append(exhibitViewer);
+let visibleExhibits=[];
+let viewerIndex=0;
+let viewerOwnsFullscreen=false;
+const glass=$('viewer-glass');
+const objectButton=$('viewer-object');
+const objectImage=objectButton.querySelector('img');
+function showMuseumExhibits(){
+ visibleExhibits=investigatedExhibits();
+ viewerIndex=0;
+ renderMuseumExhibit();
+ if(!exhibitViewer.open)exhibitViewer.showModal();
+ if(!isFullscreen()&&canFullscreen){
+  setFullscreen(true).then(()=>{
+   if(exhibitViewer.open)viewerOwnsFullscreen=isFullscreen();
+   else setFullscreen(false).catch(()=>{});
+  }).catch(()=>{});
+ }
+ (visibleExhibits.length?objectButton:$('viewer-back')).focus({preventScroll:true});
+}
+function renderMuseumExhibit(){
+ const exhibit=visibleExhibits[viewerIndex];
+ glass.hidden=true;
+ objectButton.setAttribute('aria-expanded','false');
+ $('exhibit-viewer-title').textContent=exhibit?.name||'本次展品';
+ objectButton.hidden=!exhibit;
+ $('viewer-empty').hidden=Boolean(exhibit);
+ exhibitViewer.querySelector('nav').hidden=!exhibit;
+ if(!exhibit)return;
+ objectButton.setAttribute('aria-label','查看'+exhibit.name+'的讲解');
+ objectImage.src=exhibitImageUrl(exhibit);
+ $('viewer-position').textContent=(viewerIndex+1)+' / '+visibleExhibits.length+'　·　'+(visibleExhibits.length>1?'左右滑动切换 · ':'')+'点击展品查看讲解';
+ $('viewer-prev').disabled=viewerIndex===0;
+ $('viewer-next').disabled=viewerIndex===visibleExhibits.length-1;
+ for(const neighbor of [visibleExhibits[viewerIndex-1],visibleExhibits[viewerIndex+1]]){
+  if(neighbor)new Image().src=exhibitImageUrl(neighbor);
+ }
+}
+function moveMuseumExhibit(delta){
+ const next=viewerIndex+delta;
+ if(next<0||next>=visibleExhibits.length)return;
+ const focusInside=glass.contains(document.activeElement);
+ viewerIndex=next;
+ renderMuseumExhibit();
+ animateExhibitChange(objectImage,delta);
+ if(focusInside||document.activeElement?.disabled)objectButton.focus({preventScroll:true});
+}
+function viewMuseumExhibit(){
+ const exhibit=visibleExhibits[viewerIndex];
+ if(!exhibit)return;
  const card=cards[exhibit.group];
  const recorded=(notes.get(exhibit.group)||[]).filter(note=>note!==exhibit.name).join('、');
- const observation=exhibit.p===card.p?'水下观察　':'同类线索　';
- const detail=[observation+card.text];
- if(recorded)detail.push('本局记录　'+recorded);
- detail.push('证据范围　'+card.limit);
- panel('博物馆　／　展品档案',exhibit.name,detail,[['返回展品',showMuseumExhibits],['返回线索板',openBoard]]);
+ glass.querySelector('h3').textContent=exhibit.name;
+ const list=glass.querySelector('dl');
+ list.replaceChildren();
+ const description=[[exhibit.p===card.p?'水下观察':'同类线索',card.text],['本局记录',recorded],['证据范围',card.limit]];
+ for(const [label,text] of description){
+  if(!text)continue;
+  const dt=document.createElement('dt');
+  const dd=document.createElement('dd');
+  dt.textContent=label;dd.textContent=text;list.append(dt,dd);
+ }
+ glass.hidden=false;
+ objectButton.setAttribute('aria-expanded','true');
+ $('viewer-close-detail').focus({preventScroll:true});
 }
+const justSwiped=bindHorizontalSwipe(exhibitViewer.querySelector('.viewer-stage'),moveMuseumExhibit);
+objectButton.onclick=()=>{if(!justSwiped())viewMuseumExhibit()};
+$('viewer-close-detail').onclick=()=>{
+ glass.hidden=true;
+ objectButton.setAttribute('aria-expanded','false');
+ objectButton.focus({preventScroll:true});
+};
+$('viewer-back').onclick=()=>exhibitViewer.close();
+$('viewer-prev').onclick=()=>moveMuseumExhibit(-1);
+$('viewer-next').onclick=()=>moveMuseumExhibit(1);
+exhibitViewer.addEventListener('close',()=>{
+ if(!viewerOwnsFullscreen)return;
+ viewerOwnsFullscreen=false;
+ setFullscreen(false).catch(()=>{});
+});
+exhibitViewer.addEventListener('cancel',event=>{
+ if(glass.hidden)return;
+ event.preventDefault();
+ $('viewer-close-detail').click();
+});
+exhibitViewer.addEventListener('keydown',event=>{
+ if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+ event.preventDefault();
+ moveMuseumExhibit(event.key==='ArrowLeft'?-1:1);
+});
 function showAscentSettlement(){
  const depleted=ascentOutcome==='depleted';
  settlementPlayed=true;
  settlement.dataset.ascent=ascentOutcome;
- settlement.querySelector('.settlement-kicker').textContent=(depleted?'紧急上浮':'安全上浮')+' · 南海Ⅰ号';
+ const label=depleted?'紧急上浮':ascentOutcome==='shortcut'?'演示通关':'安全上浮';
+ settlement.querySelector('.settlement-kicker').textContent=label+' · 南海Ⅰ号';
  settlement.querySelector('.settlement-pressure strong').textContent=Math.ceil(air);
  settlement.querySelector('.settlement-pressure span').textContent=depleted?'瓶压归零':'返航瓶压';
  $('settlement-title').textContent='调查归档';
@@ -148,7 +268,11 @@ function finishSettlement(){
  ascentPlayed=true;
  openBoard();
 }
-for(const button of document.querySelectorAll('[data-quick-result]'))button.addEventListener('click',playSettlement);
+for(const button of document.querySelectorAll('[data-quick-result]')){
+ button.textContent='一键通关';
+ button.dataset.ready='';
+ button.addEventListener('click',()=>playSettlement('shortcut'));
+}
 $('settlement-next').onclick=finishSettlement;
 settlement.addEventListener('cancel',event=>{event.preventDefault();finishSettlement()});
 for(let index=0;index<28;index++){
@@ -163,6 +287,79 @@ function panel(tag,title,lines,choices){
  dialog(tag,title,lines);$('close').hidden=true;
  for(const [label,action] of choices){const b=document.createElement('button');b.textContent=label;b.onclick=action;$('body').append(b)}
  sheet.scrollTop=0
+}
+function mountClueReader(inDive=false){
+ const reader=document.createElement('section');
+ reader.className='museum-clue-reader';
+ reader.setAttribute('aria-label','滑动浏览调查线索');
+ reader.innerHTML=`
+  <div class="museum-clue-slide" aria-live="polite">
+   <div class="museum-clue-art"><img alt="" draggable="false"><i class="clue-silhouette" aria-hidden="true"></i></div>
+   <div><p class="museum-clue-progress"></p><h3></h3><p class="museum-clue-summary"></p></div>
+  </div>
+  <nav aria-label="切换本局线索">
+   <button type="button" aria-label="上一条线索">←</button>
+   <p>左右滑动切换线索</p>
+   <button type="button" aria-label="下一条线索">→</button>
+  </nav>
+  <details class="clue-observations" hidden>
+   <summary>查看观察记录</summary>
+   <dl></dl>
+  </details>`;
+ const detail=reader.querySelector('details');
+ const detailList=detail.querySelector('dl');
+ const photographed=investigatedExhibits();
+ const [previous,next]=reader.querySelectorAll('button');
+ const photo=reader.querySelector('img');
+ const silhouette=reader.querySelector('i');
+ let selected=cards.findIndex((_,index)=>logged.has(index));
+ if(selected<0)selected=0;
+ function render(){
+  const [category,shape]=clueTypes[selected];
+  const record=photographed.find(exhibit=>exhibit.group===selected);
+  photo.hidden=!record;
+  silhouette.hidden=Boolean(record);
+  if(record)photo.src=exhibitImageUrl(record);
+  silhouette.dataset.shape=shape;
+  const found=logged.has(selected);
+  reader.querySelector('.museum-clue-progress').textContent=(selected+1)+' / '+cards.length+'　·　'+(found?'已记录':'待调查');
+  reader.querySelector('h3').textContent=found?cards[selected].name:category;
+  reader.querySelector('.museum-clue-summary').textContent=found?cards[selected].text:'本次潜水还没有记录这类线索。';
+  detail.open=false;
+  detail.hidden=!inDive||!found;
+  if(!detail.hidden){
+   const card=cards[selected];
+   detailList.replaceChildren();
+   for(const [label,copy] of [['证据范围',card.limit],['补充记录',(notes.get(selected)||[]).join('、')]]){
+    if(!copy)continue;
+    const dt=document.createElement('dt');
+    const dd=document.createElement('dd');
+    dt.textContent=label;dd.textContent=copy;detailList.append(dt,dd);
+   }
+  }
+  previous.disabled=selected===0;
+  next.disabled=selected===cards.length-1;
+ }
+ function move(delta){
+  const target=selected+delta;
+  if(target<0||target>=cards.length)return;
+  const focused=document.activeElement;
+  selected=target;
+  render();
+  animateExhibitChange(reader.querySelector('.museum-clue-slide'),delta);
+  if(focused===previous&&previous.disabled)next.focus({preventScroll:true});
+  if(focused===next&&next.disabled)previous.focus({preventScroll:true});
+ }
+ previous.onclick=()=>move(-1);
+ next.onclick=()=>move(1);
+ bindHorizontalSwipe(reader.querySelector('.museum-clue-slide'),move);
+ reader.addEventListener('keydown',event=>{
+  if(!event.target.closest('nav')||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+  event.preventDefault();
+  move(event.key==='ArrowLeft'?-1:1);
+ });
+ $('body').firstElementChild.after(reader);
+ render();
 }
 function openBoard(){
  caseClosing=true;
@@ -181,12 +378,13 @@ function openBoard(){
  }
  const entries=cards.map((c,i)=>logged.has(i)?caseNote(i):c.name+'　·　此次未调查（未取得观察记录）');
  const options=mode==='child'?[0,1,2,4]:[0,1,2,3,4,5];
- const reason=ascentOutcome==='depleted'?'气量耗尽 · 紧急上浮':'主动上浮';
+ const reason=ascentOutcome==='depleted'?'气量耗尽 · 紧急上浮':ascentOutcome==='shortcut'?'演示通关':'主动上浮';
  panel('博物馆　／　调查手记','沉船为什么沉没？',[
   reason+'，本局记录 '+logged.size+' / '+cards.length+' 类线索。',
   '讲解员：「请选一个可能性，也可以选择保持未知，再看看你手头的证据能说明什么。」'
  ],[['查看线索详情',()=>panel('博物馆　／　线索详情','已记录与未记录',entries,[['返回判断',openBoard]])],...options.map(i=>[screenplay.ends[i].title,()=>readEnding(i)])]);
  sheet.dataset.view='museum';
+ mountClueReader();
 }
 function readEnding(i){
  const ending=screenplay.ends[i];
@@ -194,7 +392,7 @@ function readEnding(i){
  const config=diveModes[mode];
  const enough=logged.size>=config.minimum;
  const returned=mode!=='intense'||ascentOutcome==='voluntary';
- const result=enough&&returned?'任务达成':'已完成结案，本局任务条件未全部满足';
+ const result=ascentOutcome==='shortcut'?'演示结案':enough&&returned?'任务达成':'已完成结案，本局任务条件未全部满足';
  const choices=[['回到线索板',openBoard],['走进保护现场',()=>epilogue(0)]];
  if(projectRun)choices.unshift(['继续项目展示 →',resumeProject]);
  panel('展厅　／　结案讨论',ending.title,[result+' · '+config.label,...(mode==='child'?[short[i]]:ending.lines)],choices);

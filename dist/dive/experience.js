@@ -69,37 +69,7 @@ function showNotebook(){
   '已记录 '+logged.size+' / '+cards.length+' 类线索 · 用剪影辨认器物'
  ]);
  sheet.dataset.view='notebook';
- const grid=document.createElement('div');
- grid.className='clue-grid';
- clueTypes.forEach(([type,shape],index)=>{
-  const card=cards[index],unlocked=logged.has(index);
-  const item=document.createElement(unlocked?'details':'article');
-  item.className='clue-entry'+(unlocked?' unlocked':'');
-  const face=document.createElement(unlocked?'summary':'div');
-  const silhouette=document.createElement('i');
-  silhouette.className='clue-silhouette';
-  silhouette.dataset.shape=shape;
-  silhouette.setAttribute('aria-hidden','true');
-  const label=document.createElement('b');
-  label.textContent=unlocked?card.name:type;
-  const status=document.createElement('span');
-  status.className='clue-status';
-  status.textContent=unlocked?'已记录 · 展开':'待发现';
-  face.append(silhouette,label,status);
-  item.append(face);
-  if(unlocked){
-   for(const [title,copy] of [['现场观察',card.text],['证据边界',card.limit],['补充记录',(notes.get(index)||[]).join('、')]]){
-    if(!copy)continue;
-    const row=document.createElement('p');
-    const prefix=document.createElement('strong');
-    prefix.textContent=title+'　';
-    row.append(prefix,copy);
-    item.append(row);
-   }
-  }
-  grid.append(item);
- });
- $('body').append(grid);
+ mountClueReader(true);
  sheet.scrollTop=0;
 }
 $('log').onclick=showNotebook;
