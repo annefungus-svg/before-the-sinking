@@ -1,6 +1,6 @@
 // V12.2 reader, exploration costs and the museum conclusion share one run.
 let mode='standard',ascentPlayed=false,caseClosing=false,crisisTimer=0,ascentTimer=0;
-let ascentOutcome='';
+let ascentOutcome='',settlementPlayed=false;
 const settlement=$('settlement');
 const notes=new Map();
 const reserveWarnings=new Set();
@@ -16,7 +16,7 @@ const crises=[
 const traceNames=[
  ['火照试片','五窑口与外销器形','船舱装载'],['隔舱与船型','星、日与指南针','季风与返航'],['码头抽解','香料用途','香料税与博买'],['临安金铺款识','天秤与砝码','货币与信用'],['钥匙交接','数货与馄饨','未复核的交班（情境演绎）'],['祈风石刻','公凭与贸易文献','船艏朝向']
 ];
-function resetCampaign(){ascentPlayed=false;ascentOutcome='';notes.clear();reserveWarnings.clear();caseClosing=false;clearTimeout(crisisTimer);clearTimeout(ascentTimer)}
+function resetCampaign(){ascentPlayed=false;ascentOutcome='';settlementPlayed=false;notes.clear();reserveWarnings.clear();caseClosing=false;clearTimeout(crisisTimer);clearTimeout(ascentTimer)}
 function spendAir(cost){air=Math.max(0,air-cost*(mode==='child'?.5:1))}
 function caseNote(i){const observations=(notes.get(i)||[]).join('、');return [cards[i].name,cards[i].text,observations&&'补充记录：'+observations,cards[i].limit].filter(Boolean).join('　')}
 function addNote(i,text){const list=notes.get(i)||[];if(!list.includes(text))list.push(text);notes.set(i,list)}
@@ -64,10 +64,81 @@ function playSettlement(){
  resetTelemetry();
  if(memory.open)memory.close();
  if(sheet.open)sheet.close();
+ showAscentSettlement();
+}
+const settlementClues=document.createElement('ul');
+settlementClues.className='settlement-clues';
+settlementClues.setAttribute('aria-label','本次调查的线索');
+$('settlement-evidence').before(settlementClues);
+const galleryImage=new Image();
+galleryImage.src='dive/museum-gallery.webp';
+const museumExhibit=document.createElement('button');
+museumExhibit.type='button';
+museumExhibit.className='museum-exhibit';
+museumExhibit.textContent='查看本次展品';
+museumExhibit.setAttribute('aria-label','查看本次展品');
+museumExhibit.onclick=showMuseumExhibits;
+sheet.prepend(museumExhibit);
+function showMuseumExhibits(){
+ const acquired=finds.filter(({group,name})=>logged.has(group)&&notes.get(group)?.includes(name));
+ const introduction=acquired.length?'点选展品，查看你在水下留下的记录。':'本局还没有记录器物，可以返回线索板完成结案。';
+ panel('博物馆　／　展陈演绎','本次调查展品',[introduction],[['返回线索板',openBoard]]);
+ if(!acquired.length)return;
+ const exhibits=document.createElement('div');
+ exhibits.className='museum-exhibits';
+ for(const exhibit of acquired){
+  const button=document.createElement('button');
+  button.type='button';
+  const icon=document.createElement('i');
+  icon.className='clue-silhouette';
+  icon.dataset.shape=clueTypes[exhibit.group][1];
+  icon.setAttribute('aria-hidden','true');
+  const name=document.createElement('span');
+  name.textContent=exhibit.name;
+  button.append(icon,name);
+  button.onclick=()=>viewMuseumExhibit(exhibit);
+  exhibits.append(button);
+ }
+ $('body').insertBefore(exhibits,$('body').lastElementChild);
+ exhibits.querySelector('button').focus({preventScroll:true});
+}
+function viewMuseumExhibit(exhibit){
+ const card=cards[exhibit.group];
+ const recorded=(notes.get(exhibit.group)||[]).filter(note=>note!==exhibit.name).join('、');
+ const observation=exhibit.p===card.p?'水下观察　':'同类线索　';
+ const detail=[observation+card.text];
+ if(recorded)detail.push('本局记录　'+recorded);
+ detail.push('证据范围　'+card.limit);
+ panel('博物馆　／　展品档案',exhibit.name,detail,[['返回展品',showMuseumExhibits],['返回线索板',openBoard]]);
+}
+function showAscentSettlement(){
+ const depleted=ascentOutcome==='depleted';
+ settlementPlayed=true;
+ settlement.dataset.ascent=ascentOutcome;
+ settlement.querySelector('.settlement-kicker').textContent=(depleted?'紧急上浮':'安全上浮')+' · 南海Ⅰ号';
+ settlement.querySelector('.settlement-pressure strong').textContent=Math.ceil(air);
+ settlement.querySelector('.settlement-pressure span').textContent=depleted?'瓶压归零':'返航瓶压';
+ $('settlement-title').textContent='调查归档';
+ settlementClues.replaceChildren(...clueTypes.map(([name,shape],index)=>{
+  const item=document.createElement('li');
+  const found=logged.has(index);
+  item.classList.toggle('found',found);
+  item.setAttribute('aria-label',name+'，'+(found?'已记录':'未发现'));
+  item.style.setProperty('--clue-order',index);
+  const icon=document.createElement('i');
+  icon.className='clue-silhouette';
+  icon.dataset.shape=shape;
+  icon.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');
+  label.textContent=name;
+  item.append(icon,label);
+  return item;
+ }));
  $('settlement-evidence').textContent='已记录 '+logged.size+' / '+cards.length+' 类线索';
+ if(sheet.open)sheet.close();
  settlement.showModal();
  $('settlement-title').focus();
- const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1000:3500;
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:4400;
  ascentTimer=setTimeout(finishSettlement,duration);
 }
 function finishSettlement(){
@@ -103,6 +174,10 @@ function openBoard(){
    crisisTimer=setTimeout(rise,30000)
   }else panel('上浮　／　防水对讲机','最后一次回望',['舷梯旁响起一声换气。老周接过气瓶：「上来就好。下面看到的，都记着了？」','甲板灯逐盏熄灭。脚下的木板，渐渐变成展厅的地砖。'],[['走向线索板',openBoard]]);
   return
+ }
+ if(!settlementPlayed&&ascentOutcome==='voluntary'){
+  if(!settlement.open)showAscentSettlement();
+  return;
  }
  const entries=cards.map((c,i)=>logged.has(i)?caseNote(i):c.name+'　·　此次未调查（未取得观察记录）');
  const options=mode==='child'?[0,1,2,4]:[0,1,2,3,4,5];
