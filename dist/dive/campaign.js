@@ -1,6 +1,7 @@
 // V12.2 reader, exploration costs and the museum conclusion share one run.
-let mode='standard',ascentPlayed=false,reserveAcknowledged=false,caseClosing=false,crisisTimer=0;
+let mode='standard',ascentPlayed=false,caseClosing=false,crisisTimer=0;
 const notes=new Map();
+const reserveWarnings=new Set();
 const actions=[
  ['举起火照','辨认芒口','跟着瓷箱上船'],['查看隔舱','校准水浮针','查看季风航程'],['翻译货单','区分抽解与博买','核对账册'],['辨认铺号','比较砝码','记录款识'],['接过钥匙','复核数货','查看舱门'],['读取石刻','对读公凭与《诸蕃志》','记录罗盘方向']
 ];
@@ -13,14 +14,21 @@ const crises=[
 const traceNames=[
  ['火照试片','五窑口与外销器形','船舱装载'],['隔舱与船型','星、日与指南针','季风与返航'],['码头抽解','香料用途','香料税与博买'],['临安金铺款识','天秤与砝码','货币与信用'],['钥匙交接','数货与馄饨','未复核的交班（情境演绎）'],['祈风石刻','公凭与贸易文献','船艏朝向']
 ];
-function resetCampaign(){ascentPlayed=false;notes.clear();reserveAcknowledged=false;caseClosing=false;clearTimeout(crisisTimer)}
+function resetCampaign(){ascentPlayed=false;notes.clear();reserveWarnings.clear();caseClosing=false;clearTimeout(crisisTimer)}
 function spendAir(cost){air=Math.max(0,air-cost*(mode==='child'?.5:1))}
 function caseNote(i){return cards[i].name+'　'+cards[i].text+'　'+(notes.get(i)||[]).join('、')+'。'+cards[i].limit}
 function addNote(i,text){const list=notes.get(i)||[];if(!list.includes(text))list.push(text);notes.set(i,list)}
 function checkReserve(){
  if(caseClosing||memory.open||sheet.open)return;
- if(air<=0){finish();return}
- if(air<=60&&!reserveAcknowledged){reserveAcknowledged=true;panel('防水对讲机','气量警示',['余压已低于 60 bar。现在返回，还是继续调查？'],[['上浮',finish],['继续调查',()=>sheet.close()]])}
+ if(air<=0){forcedAscent();return}
+ for(const level of [120,60,30])if(air<=level&&!reserveWarnings.has(level)){
+  reserveWarnings.add(level);panel('潜水电脑　／　气量警示','余压 '+level+' bar',['余压已低于 '+level+' bar。移动与观察都会继续耗气，请决定是否返航。'],[['现在上浮',finish],['继续调查',()=>sheet.close()]]);return
+ }
+}
+function forcedAscent(){
+ if(caseClosing)return;caseClosing=true;playing=false;
+ panel('潜水电脑　／　气量耗尽','自动上浮',['余压归零。系统已启动紧急上浮程序，3 秒后将进入调查结案。'],[]);
+ setTimeout(()=>{sheet.close();caseClosing=false;ascentPlayed=true;openBoard()},3000)
 }
 function panel(tag,title,lines,choices){
  dialog(tag,title,lines);$('close').hidden=true;
@@ -38,9 +46,9 @@ function openBoard(){
   }else panel('上浮　／　防水对讲机','最后一次回望',['舷梯旁响起一声换气。老周接过气瓶：「上来就好。下面看到的，都记着了？」','甲板灯逐盏熄灭。脚下的木板，渐渐变成展厅的地砖。'],[['走向线索板',openBoard]]);
   return
  }
- const entries=cards.map((c,i)=>logged.has(i)?caseNote(i):c.name+'　·　此次未调查');
+ const entries=cards.map((c,i)=>logged.has(i)?caseNote(i):c.name+'　·　此次未调查（未取得观察记录）');
  const options=mode==='child'?[0,1,2,4]:[0,1,2,3,4,5];
- panel('博物馆　／　调查手记','沉船为什么沉没？',[...entries,'讲解员：「这些东西能告诉我们船上有什么。至于它为什么沉，你愿意给出一个判断吗？」'],options.map(i=>[screenplay.ends[i].title,()=>readEnding(i)]))
+ panel('博物馆　／　调查手记','沉船为什么沉没？',['已记录 '+logged.size+'／'+cards.length+' 类遗存。线索只能说明“船上有什么”，不能单独证明沉没原因。','讲解员：「请先选择一个可能性；随后可查看每类线索的原始观察与证据边界。」'],[['查看线索详情',()=>panel('博物馆　／　线索详情','已记录与未记录',[...entries],[['返回判断',openBoard]])],...options.map(i=>[screenplay.ends[i].title,()=>readEnding(i)])])
 }
 function readEnding(i){
  const ending=screenplay.ends[i];
@@ -55,8 +63,9 @@ function epilogue(step){
 sheet.addEventListener('cancel',e=>{if(caseClosing)e.preventDefault()});
 sheet.addEventListener('close',()=>{delete sheet.dataset.view;$('close').hidden=false});
 function setupDive(){
- const select=document.createElement('select');select.id='mode';select.setAttribute('aria-label','体验模式');
- for(const [v,label] of [['standard','标准研学'],['child','儿童探索'],['intense','限时调查']])select.add(new Option(label,v));
- select.onchange=()=>{mode=select.value};$('opening').append(select)
+ const tray=document.createElement('div');tray.id='mode';tray.setAttribute('role','group');tray.setAttribute('aria-label','体验模式');
+ const choices=[['standard','标准研学','完整史料与情境演绎'],['child','儿童探索','更短文字与引导'],['intense','限时调查','加入时间压力']];
+ for(const [value,label,detail] of choices){const button=document.createElement('button');button.className='mode-card';button.dataset.mode=value;button.innerHTML='<b>'+label+'</b><small>'+detail+'</small>';button.onclick=()=>{mode=value;tray.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));};tray.append(button)}
+ tray.firstChild.classList.add('active');$('opening').append(tray)
 }
 setupDive();

@@ -4,6 +4,7 @@ const flashbacks=screenplay.chapters.map(ch=>({name:ch.title,video:'',music:'',c
 const memory=document.getElementById('memory'),movie=document.getElementById('movie'),music=new Audio();
 let animation=0,run=0;
 function playMemory(index){
+ window.lastMemoryIndex=index;
  const film=flashbacks[index],token=++run;
  const canvas=document.getElementById('reel'),ctx=canvas.getContext('2d');
  canvas.width=960;canvas.height=540;
@@ -19,15 +20,16 @@ function playMemory(index){
  const pages=mode==='child'?children[index].map((text,n)=>({text,place:chapter.scenes[n]?.place||chapter.title,n,last:true})):beats;
  let page=0;
  function present(){
-  const beat=pages[page];document.getElementById('filmname').textContent=beat.place;
-  document.getElementById('filmstatus').textContent=chapter.role+'　／　南宋情境演绎';
-  document.getElementById('captions').textContent=beat.text;
+  const beat=pages[page],match=beat.text.match(/^([^　（]{1,12})(?:（[^）]+）)?　[（(]?([^）)]*)[）)]?\s*(.*)$/);
+  document.getElementById('filmname').textContent=beat.place;
+  document.getElementById('filmstatus').textContent=match?match[1]+'　／　'+chapter.role+' · 情境演绎':chapter.role+'　／　南宋情境演绎';
+  document.getElementById('captions').textContent=match?(match[2]?match[2]+'　':'')+match[3]:beat.text;
   next.textContent=beat.last?(actions[index][Math.min(beat.n,2)]||'记录观察'):'继续';
   next.hidden=false
  }
  function advance(){
   const beat=pages[page];
-  if(beat.last){spendAir(6);addNote(index,traceNames[index][Math.min(beat.n,2)])}
+  if(beat.last){addNote(index,traceNames[index][Math.min(beat.n,2)])}
   if(++page>=pages.length||air<=0){memory.close();return}present()
  }
  function crisis(){
@@ -60,7 +62,7 @@ function playMemory(index){
    }
    if(index===5){
     for(let n=0;n<3;n++){ctx.fillStyle=['#605440','#493f32','#302f28'][n];ctx.beginPath();ctx.moveTo(0,540);for(let x=0;x<=1100;x+=15)ctx.lineTo(x,192+n*69+37*Math.sin(x/122+n)+23*Math.cos(x/80+n));ctx.lineTo(1100,540);ctx.fill()}
-    ctx.fillStyle='#9d8b68';ctx.fillRect(550,135,130,197);ctx.fillStyle='#493e32';ctx.font='26px serif';ctx.fillText('遣舶',584,203);ctx.fillText('祈風',584,247)
+    ctx.fillStyle='#9d8b68';ctx.fillRect(550,135,130,197);ctx.fillStyle='#493e32';ctx.font='26px serif';ctx.fillText('遣舶',584,203);ctx.fillText('祈风',584,247)
    }
    if(index===3){ctx.strokeStyle='#dbc38d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(480,110);ctx.lineTo(480,320);ctx.moveTo(260,175);ctx.lineTo(700,164);ctx.stroke();for(const x of [260,700]){ctx.beginPath();ctx.moveTo(x,172);ctx.lineTo(x-51,265);ctx.lineTo(x+51,265);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.ellipse(x,265,54,14,0,0,Math.PI);ctx.fill()}}
    ctx.fillStyle='#d8bd87';for(let n=0;n<38;n++){ctx.globalAlpha=.2;ctx.fillRect((n*79+t*3)%990,(n*57-t*2+540)%540,2,2)}ctx.restore();

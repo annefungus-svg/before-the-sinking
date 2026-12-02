@@ -79,7 +79,7 @@ finds.push(
  {group:5,name:'航线参照器物',p:[16.5,14.58,-3.39]}
 );
 let focusName='';
-const START_PRESSURE_BAR=200;
+const START_PRESSURE_BAR=184;
 const logged=new Set(),sheet=$('sheet'),keys=new Set(),stick={x:0,y:0};let playing=false,yaw=0,pitch=0,air=START_PRESSURE_BAR,focus=-1,finished=false,moveY=0;
 const clamp=T.MathUtils.clamp;cam.rotation.order='YXZ';
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
@@ -87,17 +87,28 @@ function dialog(tag,title,lines,label='继续探索'){keys.clear();stick.x=stick
 function enter(){resetTelemetry();resetCampaign();routeIndex=0;playing=true;finished=false;logged.clear();air=START_PRESSURE_BAR;$('air').textContent=air;delete $('opening').dataset.rushed;delete $('opening').dataset.checked;$('count').textContent='00';cam.position.set(45,14.2,1.85);lamp.visible=false;$('lamp').textContent='探灯 · 关';waterLight();yaw=Math.PI/2;pitch=-.08;$('cover').hidden=true;$('instruments').hidden=false;document.body.classList.add('play')}
 let chapter=-1, elapsed=0;
 const radioLines=[
- ['防水对讲机　／　老周','林溯，听得到吗？三天后，沉箱就要把这条船连同泥沙一起托走。'],
- ['潜水员　／　林溯',`收到。气瓶压力 ${START_PRESSURE_BAR} bar。今天下去，把货舱里还看得清的东西记下来。`],
- ['防水对讲机　／　老周','下潜绳在你右手边。先找船舷，再找侧面的缺口。我在这条线上等你。']
+ ['防水对讲机　／　老周','都检查过了？'],
+ ['潜水员　／　林溯',`检查过了。气瓶满的，${START_PRESSURE_BAR} bar。`],
+ ['防水对讲机　／　老周','三天后它就上去了。今天能记多少记多少，别硬撑。']
 ];
+const introduction=[
+ ['档案引言　／　南海Ⅰ号','二〇〇七年十二月，广东台山与阳江交界海域。\n八百多年前，一艘商船沉在这里。船体完整，货物还按原位码在舱里。后来，人们从这里清理出十八万件套文物。\n\n它为什么沉，至今没有答案。'],
+ ['打捞前夕　／　最后的原貌','三天后，一只五千五百吨的钢沉箱会把整艘船连同泥沙一起托出水面。\n\n这是它沉没以来，最后一次以原来的样子留在海底。'],
+ ['任务简报　／　调查员 林溯','本次任务：打捞前最后一次水下调查。\n记录六类遗存：瓷器、香料、钱币与贸易、航海技术、船上生活、航线与文献。\n\n气瓶满压 184 bar。气用完了，就必须上来。']
+];
+function playHomeMusic(){const audio=$('homeBgm');audio.volume=.52;audio.play().catch(()=>{})}
+function fadeHomeMusic(){const audio=$('homeBgm'),step=()=>{audio.volume=Math.max(0,audio.volume-.06);if(audio.volume>.02)setTimeout(step,90);else audio.pause()};step()}
 function radioStep(){
+ if(chapter<0){const [role,text]=introduction[chapter+3];$('channel').textContent=role;$('line').textContent=text;$('proceed').textContent=chapter===-1?'进入对讲':'继续';$('skipintro').hidden=false;return}
  const [role,text]=radioLines[chapter];$('channel').textContent=role;$('line').textContent=text;
- $('proceed').textContent=['回应老周','检查下潜绳','松手入水'][chapter];
+ $('skipintro').hidden=true;$('proceed').textContent=['回应老周','确认下潜','松手入水'][chapter];
+ if(chapter===0){const voice=$('zhouVoice');voice.currentTime=0;voice.play().catch(()=>{})}
 }
-$('start').onclick=()=>{armAlarm();$('start').disabled=true;document.body.classList.add('blackcut');setTimeout(()=>{document.body.classList.remove('blackcut');$('start').disabled=false;chapter=0;$('cover').hidden=true;$('opening').hidden=false;$('log').disabled=true;radioStep()},850)};
-function surfaceReveal(){cam.far=420;cam.updateProjectionMatrix();chapter=-1;$('opening').hidden=true;$('log').disabled=false;document.body.classList.remove('descending');scene.fog.density=.035;enter()}
+$('start').onclick=()=>{armAlarm();playHomeMusic();$('start').disabled=true;document.body.classList.add('blackcut');setTimeout(()=>{document.body.classList.remove('blackcut');$('start').disabled=false;chapter=-3;$('cover').hidden=true;$('opening').hidden=false;$('log').disabled=true;radioStep()},850)};
+$('skipintro').onclick=()=>{chapter=0;radioStep()};
+function surfaceReveal(){cam.far=420;cam.updateProjectionMatrix();chapter=-1;$('opening').hidden=true;$('log').disabled=false;document.body.classList.remove('descending');scene.fog.density=.035;fadeHomeMusic();enter();spendAir(10);$('air').textContent=Math.ceil(air)}
 $('proceed').onclick=()=>{
+ if(chapter<0){chapter++;if(chapter===0){radioStep()}else radioStep();return}
  if(chapter===3){surfaceReveal();return}
  if(chapter===2&&mode==='intense'&&!$('opening').dataset.checked){
   $('opening').dataset.checked='yes';$('line').textContent='呼吸器里响起一声短促的金属摩擦。先检查，还是直接下潜？';
@@ -128,7 +139,7 @@ $('close').onclick=()=>sheet.close();sheet.onclose=()=>{if(finished){playing=fal
 $('log').onclick=()=>dialog('FIELD NOTES','调查手记',logged.size?[...logged].map(i=>caseNote(i)):['靠近舱内器物，面向它记录第一条观察。'],playing?'继续探索':'返回');
 function finish(){resetTelemetry();openBoard()}
 $('finish').onclick=finish;
-function inspect(){if(!playing||sheet.open||memory.open||focus<0)return;logged.add(focus);addNote(focus,focusName);$('count').textContent=String(logged.size).padStart(2,'0');keys.clear();stick.x=stick.y=moveY=0;spendAir(4);playMemory(focus)}
+function inspect(){if(!playing||sheet.open||memory.open||focus<0)return;logged.add(focus);addNote(focus,focusName);$('count').textContent=String(logged.size).padStart(2,'0');keys.clear();stick.x=stick.y=moveY=0;spendAir(9);playMemory(focus)}
 $('inspect').onclick=inspect;$('lamp').onclick=()=>{lamp.visible=!lamp.visible;$('lamp').textContent='探灯 · '+(lamp.visible?'开':'关')};
 let pointer=null,lastX,lastY;
 canvas.onpointerdown=e=>{if(!playing||sheet.open||memory.open)return;pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(pointer)};
@@ -184,6 +195,6 @@ function update(dt){
  trackRoute();
  updateProximity();
  updateTelemetry();
- air=Math.max(0,air-dt*(Math.abs(f)+Math.abs(s)+Math.abs(moveY))*.045);$('depth').textContent=(42-cam.position.y).toFixed(1);$('air').textContent=Math.ceil(air);checkReserve()
+ const effort=Math.hypot(f,s)+Math.abs(moveY);if(effort>.08)air=Math.max(0,air-dt*(effort>1.2?.32:.16));$('depth').textContent=(42-cam.position.y).toFixed(1);$('air').textContent=Math.ceil(air);checkReserve()
 }
 let previous=performance.now();function frame(now){const frameDelta=(now-previous)/1000,dt=Math.min(.05,frameDelta);previous=now;if(chapter===3)descent(Math.max(0,frameDelta));else if(playing&&!sheet.open&&!memory.open)update(dt);dust.position.y=Math.sin(now*.00015)*.3;if(playing||chapter===3)renderer.render(scene,cam);requestAnimationFrame(frame)}requestAnimationFrame(frame);

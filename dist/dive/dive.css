@@ -48,3 +48,8 @@ body.blackcut:after{content:'';position:fixed;inset:0;z-index:100;background:bla
 #cover{align-items:center;justify-content:center;text-align:center}
 #cover .titleblock{border:0;padding:0;width:100%}
 #cover #start{display:block;margin-inline:auto;text-align:center}
+#cover{background:radial-gradient(ellipse at center,rgba(1,13,19,.76),rgba(1,13,19,.08) 76%),url("../media/harbour-cover.jpg") center/cover no-repeat #082630}
+#cover #chart{display:none}
+#cover .titleblock{text-shadow:0 2px 8px #03141b}
+#opening #line{white-space:pre-line;text-wrap:balance}#skipintro{position:absolute;right:max(5vw,env(safe-area-inset-right));bottom:max(5vh,env(safe-area-inset-bottom));font-size:12px;color:#aab7af}#opening:not(:has(#skipintro[hidden])) #proceed{margin-top:1.5em}.cinema #filmstatus{display:inline-block;padding:4px 9px;border-left:2px solid #d6bd83;background:#0c1111a8;color:#eadbb8}
+#mode{position:absolute;top:auto;left:50%;bottom:max(5vh,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;padding:0;background:none;z-index:2}#mode .mode-card{min-height:0;padding:8px 11px;text-align:left;border:1px solid #748d8588;border-radius:4px;background:#071719a8;color:#cbd6cb;letter-spacing:0;text-shadow:none}#mode .mode-card b,#mode .mode-card small{display:block}#mode .mode-card b{font:14px 'Songti SC',serif}#mode .mode-card small{margin-top:2px;font-size:10px;letter-spacing:0;color:#8da39a}#mode .mode-card.active{border-color:#ddc487;background:#25403a99;color:#f1e1b2}.descending #mode{display:none}@media(max-width:620px){#mode{gap:4px;bottom:3vh}#mode .mode-card{padding:6px 7px}#mode .mode-card small{display:none}}
