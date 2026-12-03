@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>沉没之前｜南海Ⅰ号数字叙事项目</title>
+<meta name="description" content="《沉没之前》数字叙事游戏项目官网。从南海Ⅰ号的水下调查出发，走进南宋海上贸易与博物馆展厅。">
+<link rel="stylesheet" href="site.css">
+<script defer src="../dive/three.min.js"></script><script defer src="../dive/ship.js"></script><script defer src="site.js"></script><script defer src="water.js"></script>
+</head>
+<body>
+<canvas id="water-surface" aria-hidden="true"></canvas>
+<a class="skip-link" href="#background">跳到项目正文</a>
+<header class="mast">
+ <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">Ⅰ</span><span>沉没之前<small>BEFORE THE SINKING</small></span></a>
+ <nav aria-label="站内导航"><a href="#background">项目</a><a href="#audience">受众</a><a href="#marketing">营销</a><a href="#roadmap">实施</a><a href="#budget">预算</a></nav>
+ <a class="launch" href="../index.html">体验游戏 <span aria-hidden="true">↗</span></a>
+</header>
+<main id="top">
+ <section class="hero" aria-labelledby="hero-title">
+  <div class="hero-frame">
+  <div class="hero-visual">
+   <img src="assets/ship.webp" width="1350" height="900" alt="南海Ⅰ号宋代商船概念复原">
+   <canvas id="ship3d" aria-label="游戏沉船的三维勘察模型" hidden></canvas>
+   <button class="view-switch" id="ship-toggle" type="button" aria-pressed="false" hidden>查看 3D 沉船</button>
+  </div>
+  <div class="hero-content">
+   <p class="eyebrow">南海Ⅰ号</p>
+   <h1 id="hero-title">沉没之前</h1>
+   <p class="hero-en" lang="en">Before the Sinking</p>
+   <a href="#background" class="descend" aria-label="向下阅读项目介绍"><span aria-hidden="true">↓</span></a>
+  </div>
+  <p class="hero-caption">南海Ⅰ号商船概念复原</p>
+  </div>
+ </section>
+ <section id="background" class="chapter split">
+  <div class="copy">
+   <p class="eyebrow">项目背景</p><h2>从出水文物<br>进入历史关系</h2>
+   <p class="lead">南海Ⅰ号的出水瓷器、金属器和钱币，让一艘南宋远洋商船的生产、贸易、航行与船上生活变得可见。</p>
+  </div>
+  <figure class="object-plate"><img src="../dive/exhibit-bowl.png" width="1024" height="700" loading="lazy" alt="游戏中的芒口青白瓷碗复原图"><figcaption>芒口青白瓷碗 · 游戏复原</figcaption></figure>
+  <div class="document-prose"><h3>数字技术推动<span class="keep-phrase">博物馆叙事</span>方式转变</h3><p>随着数字技术与文化传播不断融合，博物馆的文化展示方式正在从以实物陈列和知识讲解为主，逐步向数字化、互动化和体验化拓展。通过场景复原、角色参与和互动探索，观众可以进入特定情境，主动发现和理解文物所关联的历史生活与社会关系。</p><p>《金陵图》数字艺术展以人物选择与实时交互呈现宋代城市生活，「数字藏经洞」通过数字场景和角色体验呈现文化遗产背后的历史信息。这两类实践为本项目提供了参照。观众可以在行动中把原本分散的文物、文献和考古资料关联起来。</p></div>
+  <div class="document-prose"><h3>南海Ⅰ号的历史资源与展示实践</h3><p>南海Ⅰ号是我国发现的南宋木质沉船，出水文物超过 18 万件（套），涵盖陶瓷、铜铁器、金银器及钱币等。<a class="citation" href="https://www.gdwsw.gov.cn/wsxsj/content/post_32298.html" target="_blank" rel="noreferrer">南海Ⅰ号资料</a></p><p>广东海上丝绸之路博物馆 2024 年接待约 98 万人次，并开展 124 场馆内科普活动，已形成公众传播和教育基础。<a class="citation" href="https://www.msrmuseum.com/upfiles/file/%E5%B9%BF%E4%B8%9C%E6%B5%B7%E4%B8%8A%E4%B8%9D%E7%BB%B8%E4%B9%8B%E8%B7%AF%E5%8D%9A%E7%89%A9%E9%A6%862024%E5%B9%B4%E5%BA%A6%E7%A7%91%E6%99%AE%E7%BB%A9%E6%95%88%E8%87%AA%E8%AF%84%E6%8A%A5%E5%91%8A.pdf" target="_blank" rel="noreferrer">馆方 2024 年度报告</a></p><p>广东海上丝绸之路博物馆通过「海丝船说」等展陈展示沉船遗址、船体及出水文物。「风好正扬帆」等研学活动涉及航行、沉没、发现、打捞与保护，并将海上交通和航海地理融入教学。</p></div>
+  <div class="document-prose"><h3>从文物信息到历史关系</h3><p>南海Ⅰ号的既有陈列和研学活动为公众理解发现、发掘、打捞和海上贸易奠定了基础。项目在此基础上进一步提出一个具体问题，即如何由单件出水文物理解生产、贸易、航海技术、船上生活和信仰之间的关系。拟通过触发文物、进入历史场景、搜集线索和综合判断，形成能够补充现有展览与教育活动的数字化体验。</p><p>例如，芒口青白瓷碗的口沿露胎可作为观察起点。观众可以由此追问烧造工艺、货物如何装船，以及陶瓷如何进入海外市场。</p></div>
+ </section>
+ <section id="audience" class="chapter chapter-wide">
+  <p class="eyebrow">目标受众与需求分析</p><h2>三类受众与分层体验</h2>
+  <p class="lead">三类受众在知识基础、体验偏好和使用场景上存在差异。项目采用分层设计，在保持历史内容一致的前提下，调整叙事表达、操作复杂度和互动强度。</p>
+  <div class="audience-cards">
+    <article>
+     <figure class="audience-portrait portrait-standard"><img src="assets/people-neutral.webp" width="1360" height="850" loading="lazy" alt=""></figure>
+     <div class="audience-copy"><b>标准研学</b><h3>中学生与普通博物馆观众</h3><p>项目主要服务对象。中学生与研学群体需要史实准确、知识表达清晰、适合课堂或研学讨论的内容。普通观众更关注能否顺利进入，并较快建立对南海Ⅰ号的整体认识。标准模式保留线索高亮与完整推理。</p><small>学校研学 · 文博社群 · 馆方公众号</small></div></article>
+    <article>
+     <figure class="audience-portrait portrait-child"><img src="assets/people-neutral.webp" width="1360" height="850" loading="lazy" alt=""></figure>
+     <div class="audience-copy"><b>儿童探索</b><h3>儿童与亲子家庭</h3><p>低龄儿童的历史知识储备和复杂操作能力相对有限。儿童模式沿用标准版的器物线索与基本结论框架，通过短句、图像引导与简单操作降低理解门槛，并弱化可能引起不安的悬疑内容，便于家长和儿童共同参与。</p><small>亲子社群 · 学校 · 研学机构</small></div></article>
+    <article>
+     <figure class="audience-portrait portrait-intense"><img src="assets/people-neutral.webp" width="1360" height="850" loading="lazy" alt=""></figure>
+     <div class="audience-copy"><b>刺激模式</b><h3>大学生与成年观众</h3><p>大学生和成年观众通常能够接受更复杂的叙事和操作。刺激模式以有限时间、临场危机和自主判断增强挑战，沿用同一套历史材料和结局框架。</p><small>高校社团 · 短视频 · 剧本杀社群</small></div></article>
+  </div>
+  <div class="document-prose"><h3>博物馆及教育应用场景</h3><p>博物馆需要轻量化、易分发且便于持续更新的数字资源。学校和研学机构则需要明确的知识主题、可控的体验时长和可用于讨论的材料。同一套历史内容通过三档表达进入不同场景，便于馆方维持内容口径，也便于教师将调查手记纳入体验后的交流活动。</p></div>
+ </section>
+ <section id="overview" class="chapter chapter-wide">
+  <p class="eyebrow">项目概述</p><h2>项目定位与体验结构</h2>
+  <p class="lead">《沉没之前》是一款以南海Ⅰ号南宋沉船为原型的网页端沉浸式数字叙事产品。玩家以水下考古研究员的身份，在整体打捞前调查沉船，并在有限气量内观察船载遗存，通过器物进入相应的南宋历史场景。探索结束后，玩家回到博物馆展厅，汇总线索并对沉没原因作出自己的判断。</p>
+  <div class="orbit" aria-label="以香料罐为中心的项目思维导图">
+   <figure class="orbit-center"><img src="../dive/exhibit-spice-jar.png" width="990" height="1064" loading="lazy" alt="香料罐的游戏复原图"><figcaption>器物触发叙事</figcaption></figure>
+   <article class="orbit-branch"><b>玩法</b><h3>下潜、观察、举证</h3><p>有限气量影响调查顺序。探灯、舱区图、器物辨识和调查手记相互配合，线索呈现随模式变化。</p></article>
+   <article class="orbit-branch"><b>故事线</b><h3>水下 → 南宋 → 展厅</h3><p>六类线索串起六段回闪，结案提供六种判断，六幕纪实呈现打捞与文物保护。</p></article>
+   <article class="orbit-branch"><b>游戏实装</b><h3>三档网页体验</h3><p>电脑与手机横屏可玩。回闪对话、线索手记、游戏结算和展品讲解可以现场展示。</p></article>
+  </div>
+  <div class="screens">
+   <figure><img src="assets/game-dive.webp" width="960" height="540" loading="lazy" alt="游戏潜水探索实机截图"><figcaption>实机 · 第一人称调查与舱区图</figcaption></figure>
+   <figure><img src="assets/game-flash.webp" width="960" height="540" loading="lazy" alt="市舶司通事回闪对白的实机截图"><figcaption>实机 · 市舶司通事与香料线索</figcaption></figure>
+   <figure><img src="assets/game-gallery.webp" width="960" height="540" loading="lazy" alt="游戏展厅器物讲解实机截图"><figcaption>实机 · 结案后的展品讲解</figcaption></figure>
+  </div>
+  <div class="editorial-grid four mechanics">
+   <article><h3>六类线索</h3><p>瓷器、香料、钱币与贸易、航海技术、船上生活、航线与文献。</p></article>
+   <article><h3>六段回闪</h3><p>南宋窑场、泉州市舶司、临安金铺、远洋海船、夜间货舱、九日山祈风。</p></article>
+   <article><h3>六种判断</h3><p>超载、风浪、触礁、人为疏忽、保持未知与全证综合。</p></article>
+   <article><h3>六幕纪实</h3><p>回到南海Ⅰ号整体打捞、入驻水晶宫、保护发掘和文物清理的历程。</p></article>
+  </div>
+  <div class="document-prose"><h3>产品载体与成果</h3><p>产品将第一人称水下探索与剧本杀式证据推理结合，采用轻量化网页应用形式，无需下载安装，支持电脑和手机横屏。策划按单局约 30–45 分钟估算。标准版、儿童版和成人刺激模式共享同一套史实底本与叙事结构，按语言难度、操作复杂度、互动强度与情绪强度分层。</p><p>文档规划的交付包括网页原型、完整剧本与分档文案、视觉及音效素材规范，以及可导出的个人调查手记。目前网页可展示三档玩法、回闪、调查手记和展品讲解。导出、个人核物清单及馆内导览属于拟议功能，博物馆官网、公众号和展厅二维码为拟议分发入口。</p></div>
+ </section>
+ <section id="meaning" class="chapter museum">
+  <div class="museum-intro">
+   <div><p class="eyebrow">项目意义</p><h2>文化传播、<br>教育体验与<br>博物馆服务</h2></div>
+   <figure class="museum-view"><img src="assets/gallery.webp" width="1400" height="900" loading="lazy" alt="淡金展柜和聚光灯下的博物馆展厅概念图"><figcaption>博物馆展陈概念图</figcaption></figure>
+  </div>
+  <div class="museum-copy">
+   <div class="editorial-grid three">
+    <article><h3>文化传播</h3><p>以六类文物与资料为入口，将原本分散的信息组织到生产、流通和使用的情境。瓷器线索呈现外销陶瓷的生产与跨文化传播，航海线索引出水密隔舱、指南针与季风，船上生活线索呈现职位分工与货物管理。</p></article>
+    <article><h3>教育体验</h3><p>有限气量要求观众自主决定调查顺序。展厅结案呈现每种解释的证据基础和不足，供体验者区分现场观察、情境演绎和可以支持的推断，并在证据不足时选择「保持未知」。</p></article>
+    <article><h3>博物馆服务</h3><p>轻量网页可以补充馆方的陈列、研学和科普活动。观众在线上形成问题后，可到馆观察真实船体与出水文物，再借助手记复盘探索过程，供活动交流与教育讨论。</p></article>
+   </div>
+     <div class="document-prose"><h3>把历史推断转化为可以讨论的过程</h3><p>项目通过有限气量、器物触发、线索收集和终局判断，引导体验者主动选择探索内容，并在不同历史场景中获取信息。沉船原因推断环节呈现不同解释的证据基础和不足。观众可以依据已掌握的材料提出合理解释，同时对无法确认的部分保持审慎。</p></div>
+  </div>
+ </section>
+ <section id="features" class="chapter chapter-wide">
+  <p class="eyebrow">项目亮点</p><h2>以器物为线索的叙事设计</h2>
+  <div class="feature-orbit">
+   <figure class="object-plate"><img src="../dive/exhibit-powder-box.png" width="1024" height="720" loading="lazy" alt="游戏中的德化粉盒复原图"><figcaption>德化粉盒 · 游戏复原</figcaption></figure>
+   <article><h3>器物组织历史关系</h3><p>瓷器对应生产工艺与跨文化传播，香料对应海上贸易与市舶管理，钱币对应流通与交易，航海技术对应远洋航行，生活器具对应船员分工，航线资料对应海上交通、祈风与历史记录。</p></article>
+   <article><h3>器物触发跨时空参与</h3><p>触碰特定器物后，调查进入由宋代职位启发的历史场景，包括窑场伙计、市舶司通事、临安金铺伙计、火长、随船伙计和祈风官员。完成情境后，观众回到现代调查并整理线索。</p></article>
+   <article><h3>有限气量与开放判断</h3><p>瓶压约束调查顺序与停留时间，因此玩家可能取得不同记录。系统依据已获证据反馈所选解释的依据与不足。南海Ⅰ号沉没原因在项目中以开放问题呈现。</p></article>
+   <article><h3>统一资料、分层体验</h3><p>用三档语言和操作强度适配不同年龄和经验，保持基本历史口径一致。</p></article>
+   <article><h3>轻量网页与真实参观衔接</h3><p>无须下载安装，调查手记可为课后讨论和后续馆内核物提供线索。</p></article>
+  </div>
+ </section>
+ <section id="marketing" class="chapter chapter-wide">
+  <p class="eyebrow">营销方案</p><h2>营销定位与总体思路</h2>
+  <div class="document-prose marketing-position"><h3>传播目标</h3><p>以南海Ⅰ号的考古背景建立公众认知，以线上游戏吸引不同年龄层参与，并通过展品核验把线上探索转化为到馆参观的动机。馆际联动、跨界合作、文创与主题体验承担后续传播和运营。</p></div>
+  <ol class="campaign-path" aria-label="营销推进顺序">
+   <li><a href="#marketing">内容预热与线上传播</a></li><li><a href="#museum-partners">馆际联动与线下核验</a></li><li><a href="#crossovers">跨界联名与场景拓展</a></li><li><a href="#merch">文创衍生与主题餐饮</a></li><li><a href="#xr">VR / MR 体验升级</a></li>
+  </ol>
+  <h3 class="clue-heading">内容预热与线上传播</h3>
+  <div class="campaign-examples">
+   <figure class="poster">
+    <img src="assets/poster.webp" width="720" height="1080" loading="lazy" alt="沉船调查主题海报用图，一名潜水员朝宋代沉船下潜">
+    <figcaption><span>沉没之前 · 预告海报示意</span><b>200 <em>bar</em></b><strong>沉船调查</strong></figcaption>
+   </figure>
+   <article class="social-preview">
+    <div class="social-by"><img src="assets/diver.webp" width="50" height="50" loading="lazy" alt="卡通潜水员头像"><div><b>沉没之前_Official</b><small>小红书预热帖示意</small></div></div>
+    <img class="social-cover" src="../dive/exhibit-spice-jar.png" width="990" height="1064" loading="lazy" alt="香料罐的游戏复原图">
+    <h3>南宋商船为什么要运送香料？</h3>
+    <p>招募沉船调查员。第一条线索是一只窄口的罐子。带着它的问题回到泉州码头，再看看展柜里的器物能告诉我们什么。</p>
+    <p class="hashtags">#南海Ⅰ号　#水下考古　#博物馆线索卡</p>
+   </article>
+   <div class="campaign-copy">
+    <h3>主题预热 · 200 bar</h3><p>以起始满瓶压力作为宣发识别元素。</p><p><b>30 秒预告</b>　打捞背景、下潜、触物回闪、真实展柜四段。使用真实影像前先取得授权。</p>
+    <p><b>倒计时海报</b>　用瓶压表串起三张画面。第三张公布试玩入口。</p>
+    <p><b>线上招募</b>　以沉船调查员招募帖引导读者进入游戏。</p>
+   </div>
+  </div>
+  <h3 class="clue-heading">六类线索卡</h3>
+  <dl class="campaign-clues" aria-label="六类线索卡的策划主题"><div><dt>瓷器</dt><dd>窑场生产、外销瓷器、纹样传播<small>一只瓷碗如何走向远洋？</small></dd></div><div><dt>香料</dt><dd>海上贸易与市舶司<small>南宋商船为什么要运送香料？</small></dd></div><div><dt>钱币与贸易</dt><dd>金叶子、交易与商贸制度<small>一片金叶子背后有哪些交易？</small></dd></div><div><dt>航海技术</dt><dd>指南针、水密隔舱、航海条件<small>古人如何在茫茫大海中航行？</small></dd></div><div><dt>船上生活</dt><dd>船员分工、饮食与日常活动<small>一艘远洋商船上，人们如何生活？</small></dd></div><div><dt>航线与文献</dt><dd>祈风仪式、航线和历史文献<small>出海之前，古人会做什么准备？</small></dd></div></dl>
+  <div class="document-prose"><h3>平台分工</h3><div class="reading-list">
+   <p><b>小红书</b>发布线索图文、试玩记录、文创设计和参观攻略。</p>
+   <p><b>抖音 / 视频号</b>发布预告、游戏片段、获授权的打捞影像和一分钟历史知识。</p>
+   <p><b>B站</b>发布较完整的试玩、沉船背景和考古科普。</p>
+   <p><b>微信公众号</b>承载项目介绍、游戏入口、史实说明及线下活动通知。</p>
+  </div><p>首轮以小红书、抖音和微信公众号为优先渠道。六类线索卡各包含一件代表性器物、一段南宋历史、一条知识和试玩入口，可作为线上系列科普，也可用于展厅、校园活动和线下合作场景。</p></div>
+ </section>
+ <section id="museum-partners" class="chapter chapter-wide">
+  <p class="eyebrow">营销 / 博物馆联动</p><h2>馆际联动与线上线下体验</h2>
+  <div class="handshake-block">
+   <article><h3>核心合作对象</h3><p class="lead">广东海上丝绸之路博物馆</p><p>拟从 2–3 件代表性展品试点。玩家完局后拟生成核物清单，再凭展签扫码比对器形、纹样或用途。展厅布点、真实影像及馆方标识均需获许可。</p><p>可在活动中试用线上线索章和馆内核验章，完成后领取调查员电子纪念章。</p></article>
+   <img src="assets/handshake.webp" loading="lazy" width="1000" height="720" alt="">
+   <article><h3>长期馆际合作</h3><p>以专题内容互推和线索卡试水。积累观众反馈后，再探索跨馆集章、联合研学和海丝主题参观路线。</p><dl class="pair-list"><dt>泉州海外交通史博物馆</dt><dd>市舶司、香料贸易、祈风与航线，可共同策划海上贸易与航海文化专题。</dd><dt>中国（海南）南海博物馆</dt><dd>瓷器、船上生活，可共同策划海上沉船与出水文物专题。</dd><dt>广东省博物馆</dt><dd>钱币、商品流通，可联动海上贸易与岭南历史专题。</dd><dt>广州海事博物馆</dt><dd>港口、航线与航海技术，可联动海洋交通专题。</dd></dl></article>
+  </div>
+  <div class="document-prose"><h3>线上调查到线下核物的流程</h3><p>游戏结束后，计划按本局取得的线索生成个人核物清单，标示器物类别、历史背景和建议参观内容。获馆方许可后，拟在对应展项附近设置二维码，引导玩家比照展项与游戏线索，必要时由讲解员在展厅承接游戏结尾的讨论。试点重点观察玩家能否凭清单找到实物、指出一个器物特征并说明其与历史情境的联系。</p></div>
+ </section>
+ <section id="campus" class="chapter split">
+  <div class="copy"><p class="eyebrow">营销 / 高校快闪</p><h2>沉船档案公开日</h2><p class="lead">先从高校社团和课程展示启动，以一场小规模快闪验证讨论和试玩流程。</p>
+   <ol class="numbered">
+    <li><b>招募调查员</b>　入口领取线索卡，扫码选择模式。</li>
+    <li><b>现场调查</b>　看真实考古背景，进入实机，观察一件代表性器物。</li>
+    <li><b>证据讨论</b>　分组分享各自判断，主持人追问「哪些结论还需要证据？」</li>
+    <li><b>到馆延伸</b>　给出展品寻找提示及反馈入口。</li>
+   </ol>
+   <p>场地可优先考虑高校社团、校内文化空间或合作体验门店。首轮记录体验完成情况和讨论反馈。</p>
+  </div>
+  <figure class="paper-motif"><img src="assets/school.webp" width="1050" height="750" loading="lazy" alt="金色剪纸风格校园建筑"></figure>
+  <div class="document-prose"><h3>活动内容与复盘</h3><p>安排游戏现场试玩、真实考古影像与历史背景介绍、玩家线索分享及证据推演。主持人可将不同小组的观察放在一起，说明为何相同结论未必来自相同证据。活动结束后归纳操作问题、完成率和观众到馆意愿，作为下一轮调整的依据。</p></div>
+ </section>
+ <section id="crossovers" class="chapter chapter-wide">
+  <p class="eyebrow">营销 / 跨界联名</p><h2>跨界联名与场景拓展</h2>
+  <figure class="partner-symbols"><img src="assets/partners.webp" width="1400" height="550" loading="lazy" alt="剪纸风格的场记板、潜水面镜和放大镜"></figure>
+  <div class="editorial-grid three">
+   <article><h3>文博纪实</h3><p>对接纪录片或考古内容创作者，考虑联合短片、专题话题和授权影像互推。优先处理资料署名和影像授权。</p></article>
+   <article><h3>潜水探险</h3><p>与潜水、户外品牌及社群探索主题海报、装备视觉和小型体验角，验证受众有无继续参与的兴趣。</p></article>
+   <article><h3>解谜娱乐</h3><p>与剧本杀社群或限定门店合作刺激模式试玩、城市打卡和主持人带领的证据讨论。</p></article>
+  </div>
+  <p class="section-note">先做内容与试玩互推，再根据反馈尝试轻量物料联名。联名元素用于视觉和活动场景，六类线索、六种判断与史实口径保持一致。</p>
+  <div class="document-prose"><h3>合作推进条件</h3><p>先与文博内容创作者、高校和解谜社群开展内容互推与小规模试玩，形成验证记录后再联系品牌做主题海报或体验角。联名装备和研学营等投入较高的内容，按合作资源、执行成本和体验反馈另行评估。</p></div>
+ </section>
+ <section id="merch" class="chapter chapter-wide">
+  <p class="eyebrow">营销 / 文创衍生</p><h2>文创衍生与产品设计</h2>
+  <p class="lead">从线索卡、贴纸、明信片和书签等轻量物料起步。礼盒与挂件先打样、预售测需求，再决定投产。</p>
+  <div class="product-flow">
+   <article><figure class="artifact-mini"><img src="assets/celadon-cup.webp" loading="lazy" alt="宋代青瓷杯概念复原图"></figure><div><h3>青瓷器形 → 复刻瓷杯礼盒</h3><p>用釉色、口沿和杯形讲述器物工艺，盒内附器物小卡。</p><img src="assets/ceramic.webp" width="1000" height="650" loading="lazy" alt="青瓷复刻杯与礼盒设计概念照片"></div></article>
+   <article><figure class="artifact-mini"><img src="../dive/exhibit-spice.png" loading="lazy" alt="凝结香料的游戏复原图"></figure><div><h3>海上香料 → 大宋香薰礼盒</h3><p>用现代闻香体验连接市舶司与香料贸易，标明成分、适用人群与使用方式。</p><img src="assets/aroma.webp" width="1000" height="650" loading="lazy" alt="大宋香薰礼盒设计概念照片"></div></article>
+   <article><figure class="artifact-mini"><img src="assets/diver.webp" loading="lazy" alt="剪纸潜水员标志"></figure><div><h3>调查员 → 大宋潜水挂件</h3><p>毛绒小船和毛绒茶杯两款，以金线刺绣「<span lang="en">Sink cuz we DIVE</span>」与海浪纹。</p><img src="assets/charm.webp" width="1000" height="650" loading="lazy" alt="毛绒小船与茶杯挂件设计概念照片"></div></article>
+  </div>
+  <p class="section-note"><strong>后续线索款</strong>　金叶书签、市舶司账册便签、隔舱纸模型、船员计数徽章与航线明信片。</p>
+  <div class="document-prose"><h3>六类线索文创与版本衍生</h3><p>瓷器主题可做杯垫和缠枝纹胶带；香料主题可做香囊、香片；钱币主题可做金叶书签和市舶司账册便签；航海主题可先做隔舱纸模型；船上生活可做「九百九十九」计数徽章和馄饨贴纸；航线主题可做祈风笺与《诸蕃志》地图明信片。</p><p>按体验分档，儿童探索可配气泡瓶水杯和卡通潜水员贴纸，刺激模式可尝试气量表挂件，标准研学可试做「六类线索 × 六种判断」证据卡套装。以活动赠品或小批量预售测试接受度和成本。</p></div>
+ </section>
+ <section id="dining" class="chapter chapter-wide dining">
+  <div class="xr-heading"><div><p class="eyebrow">营销 / 海丝主题餐桌</p><h2>海丝主题餐厅的布局与餐品</h2></div><img src="assets/ship-mark.webp" width="1000" height="770" alt="南海Ⅰ号的剪纸船形标志" loading="lazy"></div>
+  <p class="lead">首轮为限定套餐或主题饮品快闪。拟由合规合作方负责制作。展厅动线启发空间布局，船舷、甲板和分隔舱形成桌区。</p>
+  <figure class="dining-room"><img src="assets/restaurant.webp" width="1400" height="850" loading="lazy" alt="船舱布局风格的海丝联动餐厅概念图"><figcaption>空间概念图 · 中央走道为甲板，两侧为分舱桌区</figcaption></figure>
+  <div class="dish-grid">
+   <figure><img src="assets/mousse.webp" width="550" height="550" loading="lazy" alt="青瓷茶杯形状的慕斯"><figcaption><h3>可以吃的茶杯</h3><p>青白瓷釉色慕斯</p></figcaption></figure>
+   <figure><img src="assets/coin.webp" width="550" height="550" loading="lazy" alt="方孔宋钱币形状的金色薄饼"><figcaption><h3>黄金万两，美食无双</h3><p>宋钱币造型薄饼</p></figcaption></figure>
+   <figure><img src="assets/tea.webp" width="550" height="550" loading="lazy" alt="风帆形冷泡茶包与冷茶"><figcaption><h3>一帆风味</h3><p>风帆形冷泡茶包</p></figcaption></figure>
+  </div>
+  <p class="section-note">菜单扫码试玩，点单附相应线索卡。后续可试市舶司香饮、隔舱拼盘与船员故事中的馄饨汤。本页餐品均为创意示意。</p>
+  <div class="document-prose"><h3>活动机制</h3><p>在桌牌或菜单上设置试玩二维码。点单可附赠对应故事线索卡，特定时段可组织由主持人带领的推演桌游夜。餐品以现代制作方式呈现，以历史意象作为设计灵感。正式制作前由有资质的合作方确认成本、食品安全和过敏原信息。</p></div>
+ </section>
+ <section id="xr" class="chapter chapter-wide">
+  <div class="xr-heading"><div><p class="eyebrow">营销 / 沉浸扩展</p><h2>VR 与 MR 体验规划</h2><p class="lead">先用网页验证玩法。后续 VR 优先制作沉船调查片段，MR 则在获许可的展厅围绕真实展柜叠加内容。</p></div><img src="assets/vr.webp" width="950" height="660" loading="lazy" alt="金纸剪影风格的混合现实头显"></div>
+  <div class="xr-views">
+   <figure><img src="assets/mrpov.webp" width="1000" height="660" loading="lazy" alt="第一人称视角，真实展柜上的混合现实瓷碗轮廓与船体复原"><figcaption><h3>第一人称 · 玩家看到的空间层</h3><p>对准真实展柜，叠加器物轮廓、舱位和沉船原貌，保留真实展签。</p></figcaption></figure>
+   <figure><img src="assets/mr-inclusive.webp" width="1000" height="660" loading="lazy" alt="第三人称概念示意，一名女孩在女性讲解员陪同下体验混合现实"><figcaption><h3>第三人称 · 馆内体验模拟</h3><p>在讲解员或监护人陪同下，观众从展柜对应点启动互动。两张图均为方案示意。</p></figcaption></figure>
+  </div>
+  <div class="document-prose"><h3>分阶段敲定体验形态</h3><div class="reading-list">
+   <p><strong>近期</strong>完成三档网页体验测试与内容验证。</p>
+   <p><strong>中期</strong>优先制作一段 VR 下潜与器物触碰回闪体验，再评估多人语音等交互。</p>
+   <p><strong>远期</strong>在获得场馆许可后，将 MR 叠层与实际展项和保护现场结合，模拟沉船原貌与打捞过程。</p>
+  </div></div>
+ </section>
+ <section id="roadmap" class="chapter chapter-wide">
+  <p class="eyebrow">幕后 / 实施计划</p><h2>分阶段实施与团队分工</h2>
+  <p class="lead">先测试课程作品的可用性和教学表达，再按反馈推进上线、馆内试点和长期衍生。</p>
+  <ol class="roadmap">
+   <li><b>第 1 周</b><h3>准备</h3><p>史实审校、设备测试、宣发物料、联络潜在合作方。</p><p><strong>产出</strong>　预告片、线索卡、试玩入口与合作沟通材料。</p></li>
+   <li><b>第 2 周</b><h3>预热</h3><p>发布主题预告和线索卡，邀请首批校园及社群玩家。</p><p><strong>产出</strong>　预热内容与首批用户反馈。</p></li>
+   <li><b>第 3–4 周</b><h3>上线与复盘</h3><p>组织试玩，比较三档完局率和操作问题，复盘渠道转化。</p><p><strong>产出</strong>　参与数据、试玩反馈和分享内容。</p></li>
+   <li><b>第 5 周起</b><h3>线下试点</h3><p>争取馆内展签扫码，经获许可后测试核物清单和主题活动。</p><p><strong>产出</strong>　核物清单和线下活动记录。</p></li>
+   <li><b>长尾运营</b><h3>延伸</h3><p>馆际联动、联名物料、限量文创、主题餐饮及 VR / MR。</p><p><strong>产出</strong>　联动内容、文创样品与活动复盘。</p></li>
+  </ol>
+  <div class="editorial-grid five roles">
+   <article><h3>内容与审校</h3><p>历史素材、对白、注释与史实边界。</p></article><article><h3>产品与技术</h3><p>体验流程、网页运行、手记与兼容性。</p></article><article><h3>视觉与宣传</h3><p>海报、线索卡、预告和社交平台内容。</p></article><article><h3>渠道与合作</h3><p>馆方、学校、研学、门店与品牌对接。</p></article><article><h3>活动与数据</h3><p>现场组织、效果指标和观众反馈。</p></article>
+  </div>
+ </section>
+ <section id="evaluation" class="chapter chapter-wide">
+  <p class="eyebrow">效果评估与风险控制</p><h2>效果评估与风险控制</h2>
+  <div class="evaluation-grid">
+   <div class="table-wrap"><table><caption>首轮评估指标</caption><thead><tr><th scope="col">目标</th><th scope="col">记录方法</th></tr></thead><tbody>
+    <tr><th scope="row">传播触达</th><td>浏览量、互动量、分享量</td></tr>
+    <tr><th scope="row">进入游戏</th><td>入口点击、游戏启动，按渠道区分</td></tr>
+    <tr><th scope="row">学习与体验</th><td>分模式完局率，试玩后复述一件器物与一条证据边界</td></tr>
+    <tr><th scope="row">线上到馆</th><td>获许可后记录核物清单生成与展厅核验参与</td></tr>
+    <tr><th scope="row">合作扩展</th><td>实际合作机构与联合活动参与</td></tr>
+    <tr><th scope="row">衍生需求</th><td>文创领取量、预售意向、餐饮快闪反馈</td></tr>
+   </tbody></table></div>
+   <div class="risk-list"><h3>风险与对应措施</h3><dl class="pair-list">
+    <dt>史实与教育</dt><dd>核对断代、数字与资料，标注情境演绎和文物复原。沉没原因保留多个解释。</dd>
+    <dt>合作与素材</dt><dd>先确认馆方许可及影像、照片、品牌标识授权，再做布点与公开传播。</dd>
+    <dt>预算与库存</dt><dd>先小批打样与预售，餐饮以短期快闪测试，VR / MR 单独立项。</dd>
+    <dt>设备体验</dt><dd>测试手机横屏与电脑、加载失败回退及低性能环境，保留可直接阅读的页面。</dd>
+    <dt>未成年人</dt><dd>避免过度惊吓。试点反馈不收集姓名、学校等可识别个人信息。</dd>
+   </dl></div>
+  </div>
+  <p class="section-note">首轮采集基线，分开记录各渠道和体验模式。本页列出的是评估口径。</p>
+  <div class="document-prose"><h3>按体验阶段统计与复盘</h3><p>线上指标按渠道和模式分开计算。启动率以游戏入口点击为分母，完局率以启动为分母。核物试点以领取清单的参与者为基础，分别记录到馆核验人数和现场反馈。合作影响及衍生需求结合实际联动活动、样品领取、预售意向或快闪反馈复盘。</p></div>
+ </section>
+ <section id="budget" class="chapter chapter-wide">
+  <p class="eyebrow">成本预算与回收测算</p><h2>首轮预算与回收模型</h2>
+  <p class="lead">人民币估算。首轮范围为现有网页、基础宣发、一次高校快闪与少量文创样品。校方提供场地和设备，团队自行制作内容。</p>
+  <div class="cost-layout">
+   <div class="table-wrap"><table id="cost-table"><caption>首轮现金预算 · 估算</caption><thead><tr><th scope="col">项目</th><th scope="col">测算口径</th><th scope="col">金额</th></tr></thead><tbody>
+    <tr><th scope="row">网页运行与测试</th><td>域名、托管余量及兼容测试机动</td><td>¥600</td></tr>
+    <tr><th scope="row">传播物料制作</th><td>30 秒预告、图文、原创配图与素材支出</td><td>¥1,100</td></tr>
+    <tr><th scope="row">A3 预热海报</th><td>10 张 × ¥25，短版按公开印厂同类价估算</td><td>¥250</td></tr>
+    <tr><th scope="row">线索卡</th><td>200 张 × ¥2，卡纸小批量预算</td><td>¥400</td></tr>
+    <tr><th scope="row">高校快闪</th><td>展陈物料、执行耗材与校内运输</td><td>¥950</td></tr>
+    <tr><th scope="row">文创试样</th><td>瓷杯、香薰和挂件样品与包装</td><td>¥500</td></tr>
+    <tr><th scope="row">小额推广</th><td>首轮小范围内容投放预留</td><td>¥400</td></tr>
+    <tr><th scope="row">预备金</th><td>小计 ¥4,200 × 10%</td><td>¥420</td></tr>
+   </tbody><tfoot><tr><th scope="row" colspan="2">合计</th><td>¥4,620</td></tr></tfoot></table></div>
+   <aside class="cost-visual" aria-label="现金预算分布">
+    <h3>预算投向 <strong>¥4,620</strong></h3>
+    <div class="meter-line"><span>内容与推广</span><meter min="0" max="4620" value="1500">1500</meter><b>¥1,500</b></div>
+    <div class="meter-line"><span>快闪执行</span><meter min="0" max="4620" value="950">950</meter><b>¥950</b></div>
+    <div class="meter-line"><span>印刷与试样</span><meter min="0" max="4620" value="1150">1150</meter><b>¥1,150</b></div>
+    <div class="meter-line"><span>网页与预备</span><meter min="0" max="4620" value="1020">1020</meter><b>¥1,020</b></div>
+    <p>团队工时另按 70 小时 × ¥60 估值，计入后总经济成本为 <strong>¥8,820</strong>。首轮现金模型不纳入馆方布点、餐饮设备、VR / MR 和量产库存。</p>
+    <p class="source">市场对照为短版彩印公开价、静态站公开计费与同类定制陶瓷杯起订价。卡片多款、包装、模具和运费按本案估算，打样后重算。</p>
+    <div class="source-links"><a href="https://www.accea.com.cn/poster/" target="_blank" rel="noreferrer">海报公开价</a><a href="https://www.accea.com.cn/postcard/" target="_blank" rel="noreferrer">卡片印刷</a><a href="https://www.netlify.com/pricing/" target="_blank" rel="noreferrer">托管计费</a><a href="https://www.6hpromos.com/site/class/131/0?craft=%E5%BD%A9%E8%89%B2%E7%83%A4%E8%8A%B1" target="_blank" rel="noreferrer">同类陶瓷定制</a></div>
+   </aside>
+  </div>
+  <section class="simulator" aria-labelledby="sim-title">
+   <div><h3 id="sim-title">试点现金回收模拟</h3><p>网页试玩按免费开放假设。回收模拟采用实际售出的文创贡献及已到账合作支持两类现金流。文创示例按 ¥49 售价 − ¥23 包装及采购 − ¥3 支付与售后预留，每件净贡献 ¥23。</p></div>
+   <div class="sim-inputs">
+    <label for="units">预售件数 <output for="units" id="units-out">100</output></label><input id="units" type="range" min="0" max="350" value="100">
+    <label for="sponsor">到账合作支持 <output for="sponsor" id="sponsor-out">¥1,500</output></label><input id="sponsor" type="range" min="0" max="5000" step="100" value="1500">
+   </div>
+   <dl class="sim-output" aria-live="polite"><div><dt>可回收现金</dt><dd id="recovered">¥3,800</dd></div><div><dt>现金结余</dt><dd id="balance">−¥820</dd></div><div><dt>回本需售</dt><dd id="breakeven">136 件</dd></div></dl>
+   <p class="section-note">计算口径：净贡献 × 销量 ＋ 已到账支持 − ¥4,620。无合作支持时约需售 201 件。合作支持和销量均为情景变量，售卖前仍需确认授权、打样成本、退货与税费。</p>
+  </section>
+ </section>
+ <footer class="site-end"><p class="eyebrow">南海Ⅰ号数字叙事项目</p><h2>沉没之前</h2><a class="launch" href="../index.html">体验游戏 ↗</a><p>内容依据课程团队《项目介绍》《沉没之前》数字叙事游戏营销方案及现有网页游戏整理。营销物料、产品、餐厅和混合现实图片为概念示意。</p><a href="#top">回到首页 ↑</a></footer>
+</main>
+</body>
+</html>
