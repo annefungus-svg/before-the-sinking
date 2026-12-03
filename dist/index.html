@@ -1,10 +1,11 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>沉没之前 · 水下调查</title><link rel="stylesheet" href="dive/dive.css"><link rel="stylesheet" href="dive/presentation.css">
 <canvas id="sea" aria-label="第一人称沉船调查"></canvas><div class="shade"></div>
 <button class="quick-result" type="button" data-quick-result>一键通关</button>
+<button class="project-entry" id="show-project" type="button">项目展示</button>
 <button id="toggle-fullscreen" type="button" aria-pressed="false" hidden>⛶ 全屏</button>
 <span id="fullscreen-status" role="status" hidden></span>
 <header><button id="log">调查手记 <b id="count">0 / 6</b></button></header>
-<main id="cover"><canvas id="chart" aria-hidden="true"></canvas><div class="titleblock"><small>FIELD EXPEDITION　/　南海Ⅰ号</small><h1>沉没之前</h1><div class="latin">Before the Sinking</div><p>二〇〇七年，南海。<br>整体打捞前夕，你接到了最后一次水下调查任务。</p><button class="primary" id="start">开始游戏</button><button id="show-project" type="button">项目展示</button></div></main>
+<main id="cover"><canvas id="chart" aria-hidden="true"></canvas><div class="titleblock"><small>FIELD EXPEDITION　/　南海Ⅰ号</small><h1>沉没之前</h1><div class="latin">Before the Sinking</div><p>二〇〇七年，南海。<br>整体打捞前夕，你接到了最后一次水下调查任务。</p><button class="primary" id="start">开始游戏</button></div></main>
 <section id="opening" hidden><small id="channel"></small><p id="line" aria-live="polite"></p><button id="proceed" class="primary">继续</button><button id="skipintro" hidden>略过引言</button></section>
 <audio id="homeBgm" preload="auto" loop src="media/Tide_of_the_Southern_Sun.mp3"></audio><audio id="zhouVoice" preload="auto" src="media/老周台词_高冷沉稳_对讲机.wav"></audio>
 <section id="instruments" hidden><div class="cross">·</div><div id="quest"><small>调查航标</small><strong id="objective"></strong><span id="way"></span></div><aside id="console"><small>潜水电脑　/　DIVE</small><div><span>深度</span><strong id="depth"></strong> m</div><div><span>瓶压</span><strong id="air"></strong> bar</div><div class="pulse"><span>心率</span><strong id="bpm">76</strong> bpm</div><canvas id="ecg" width="280" height="24" aria-hidden="true"></canvas></aside><button id="radar" aria-label="放大舱区地图" aria-expanded="false"><canvas id="navmap" width="400" height="400"></canvas><span>舱区图　⌖</span></button><div id="nearhint" role="status" hidden></div><section id="contact" aria-live="polite" hidden><small id="rx"></small><p id="message"></p><button id="reply" hidden>回复老周</button></section><div class="pad" id="pad"><i></i></div><div class="controls" title="电脑使用 WASD 移动、拖动转向、R/F 升降、E 记录；手机使用左侧摇杆，拖动画面转向。"><button id="rise">上浮 ↑</button><button id="sink">下潜 ↓</button><button id="lamp">探灯 · 关</button></div><div class="prompt"><span id="guide"></span><button id="inspect" hidden>观察</button></div><button id="finish">结束调查</button></section>
@@ -39,139 +40,8 @@
   <button type="button" id="settlement-next">跳过动画 · 前往展厅 →</button>
 </dialog>
 <dialog id="project-deck" aria-label="沉没之前 · 项目展示">
-  <div class="deck-header">
-    <div class="deck-brand">沉没之前 <span>／ 项目汇报</span></div>
-    <div class="deck-tools">
-      <button type="button" data-quick-result>一键通关</button>
-      <button type="button" id="deck-fullscreen" aria-pressed="false" hidden>⛶ 全屏</button>
-      <button type="button" id="deck-exit">退出展示</button>
-    </div>
-  </div>
-  <div class="deck-stage">
-    <section class="deck-slide deck-intro" data-page="项目概述" hidden>
-      <div class="deck-copy">
-        <p class="deck-eyebrow">南海Ⅰ号 · 数字叙事游戏</p>
-        <h2 tabindex="-1">沉没之前</h2>
-        <p class="deck-english" lang="en">Before the Sinking</p>
-        <p class="deck-lead">一款面向博物馆观众和研学团队的网页叙事游戏。从最后一次下潜开始，沿着器物线索认识一艘南宋商船。</p>
-        <button type="button" class="deck-action" data-deck-to="1">开始项目汇报 <span aria-hidden="true">→</span></button>
-        <p class="deck-meta">旅游管理课程作品 <i></i> 手机横屏与电脑均可体验</p>
-      </div>
-    </section>
-    <section class="deck-slide deck-background" data-page="项目背景" hidden>
-      <div class="deck-copy">
-        <p class="deck-eyebrow">项目背景</p>
-        <h2 tabindex="-1">展柜里的一只碗，<br>曾经怎样上船？</h2>
-        <p class="deck-lead">南海Ⅰ号的展览和研学已经提供了认识沉船的入口。我们想补上一段观展前后的体验，让观众先从器物提出问题，再去真实展柜找答案。</p>
-      </div>
-      <figure class="deck-background-card">
-        <img src="dive/exhibit-bowl.png" alt="芒口青白瓷碗的游戏复原图">
-        <figcaption><b>以芒口瓷碗为例</b><span>为什么碗口没有釉？从覆烧工艺入手，再追溯批量生产与海运。</span></figcaption>
-      </figure>
-    </section>
-    <section class="deck-slide deck-diagram" data-page="玩法结构" hidden>
-      <div class="deck-copy"><p class="deck-eyebrow">产品设计</p><h2 tabindex="-1">一次下潜，四步调查</h2>
-        <p class="deck-lead">有限气量决定调查取舍，玩家带着自己的证据回到展厅。</p></div>
-      <ol class="deck-flow">
-        <li><b>观察器物</b><p>在沉船中寻找并记录六类线索。</p></li>
-        <li><b>触发回闪</b><p>进入六段南宋情境，了解器物与人的关系。</p></li>
-        <li><b>提交判断</b><p>在展厅比较六种解释，查看证据能支持到哪一步。</p></li>
-        <li><b>回看纪实</b><p>通过六幕纪实连接整体打捞、保护与发掘。</p></li>
-      </ol>
-    </section>
-    <section class="deck-slide deck-demo" data-page="实机演示" hidden>
-      <div class="deck-copy">
-        <p class="deck-eyebrow">实机演示</p>
-        <h2 tabindex="-1">从香料罐进入<br>泉州码头</h2>
-        <ol class="deck-route">
-          <li><b>水下</b> 开探灯，看舱区图，观察香料罐。</li>
-          <li><b>回闪</b> 看市舶司通事怎样解释抽解与博买。</li>
-          <li><b>展厅</b> 点「一键通关」，带着线索回到展厅，再返回汇报。</li>
-        </ol>
-        <div class="deck-actions"><button type="button" class="deck-action" id="deck-launch">进入游戏演示 <span aria-hidden="true">→</span></button><button type="button" id="deck-skip-demo">跳过演示</button></div>
-      </div>
-      <figure class="deck-portrait">
-        <img src="media/quanzhou-interpreter.webp" alt="项目剪纸立绘，手持货单的市舶司通事">
-        <figcaption>游戏角色 <strong>市舶司通事</strong></figcaption>
-      </figure>
-    </section>
-    <section class="deck-slide deck-meaning" data-page="项目意义" hidden>
-      <div class="deck-copy">
-        <p class="deck-eyebrow">项目意义</p>
-        <h2 tabindex="-1">让观众用证据<br>形成自己的判断</h2>
-        <p class="deck-lead">回到展厅后，玩家可以用手记解释自己的判断，也可以在证据不足时选择「保持未知」。</p>
-      </div>
-      <div class="deck-meaning-grid">
-        <article><span>01</span><b>文化传播</b><p>把生产、贸易与航海活动放回器物原来的使用情境。</p></article>
-        <article><span>02</span><b>研学教育</b><p>区分现场观察、情境演绎和证据能支持的推断。</p></article>
-        <article><span>03</span><b>展厅衔接</b><p>带着在游戏里产生的问题，到展柜前比对真实展品。</p></article>
-      </div>
-    </section>
-    <section class="deck-slide deck-example" data-page="项目亮点" hidden>
-      <div class="deck-copy">
-        <p class="deck-eyebrow">项目亮点 · 可点选的手记示例</p>
-        <h2 tabindex="-1">看见什么，<br>能说明什么？</h2>
-        <p class="deck-lead">从器物观察到历史回闪，再把证据边界记进手记。</p>
-        <div class="deck-examples" aria-label="手记示例">
-          <button type="button" data-example="spice" aria-pressed="true">香料罐</button>
-          <button type="button" data-example="bowl" aria-pressed="false">芒口瓷碗</button>
-          <button type="button" data-example="plank" aria-pressed="false">隔舱木板</button>
-        </div>
-      </div>
-      <article id="deck-case" aria-live="polite">
-        <img id="deck-object" alt="" draggable="false">
-        <h3 id="deck-case-title"></h3>
-        <dl id="deck-case-details"></dl>
-      </article>
-    </section>
-    <section class="deck-slide deck-diagram deck-audience" data-page="受众与渠道" hidden>
-      <div class="deck-copy"><p class="deck-eyebrow">营销 · 分众触达</p><h2 tabindex="-1">同一艘船，三种入口</h2>
-        <p class="deck-lead">同一套历史内容，按受众调整文字、操作和挑战强度。首轮以高校试玩和社交内容验证，再争取馆方入口。</p></div>
-      <div class="deck-audience-map" role="table" aria-label="受众、版本和渠道">
-        <div class="deck-audience-heading" role="row"><b role="columnheader">服务谁</b><b role="columnheader">推荐体验</b><b role="columnheader">从哪里进入</b></div>
-        <div role="row"><span role="cell">中学生 · 文博观众</span><strong role="cell">标准模式</strong><span role="cell">学校研学、文博社群、馆方公众号</span></div>
-        <div role="row"><span role="cell">儿童 · 亲子家庭</span><strong role="cell">儿童模式</strong><span role="cell">亲子社群、学校与研学机构</span></div>
-        <div role="row"><span role="cell">大学生 · 年轻玩家</span><strong role="cell">刺激模式</strong><span role="cell">高校社团、小红书、短视频</span></div>
-      </div>
-    </section>
-    <section class="deck-slide deck-diagram deck-marketing" data-page="线上到馆" hidden>
-      <div class="deck-copy"><p class="deck-eyebrow">营销 · 参观路径</p><h2 tabindex="-1">从「最后一潜」到展柜前</h2>
-        <p class="deck-lead">拟与广东海上丝绸之路博物馆合作，先用 2–3 件代表性展品试点。</p></div>
-      <ol class="deck-flow">
-        <li><b>看到线索</b><p>「最后一潜」短片与六类线索卡吸引关注。</p><small>观察内容点击</small></li>
-        <li><b>开始调查</b><p>扫码进入网页，按兴趣选择模式。</p><small>统计启动与完局</small></li>
-        <li><b>准备到馆</b><p>根据调查手记拟生成个人核物清单。</p><small>统计清单生成</small></li>
-        <li><b>现场核物</b><p>获馆方许可后，试点展签扫码与电子章。</p><small>记录到馆核验</small></li>
-      </ol>
-      <div class="deck-field-example"><img src="dive/exhibit-bowl.png" alt=""><p><b>瓷碗线索示例</b>　带着「碗口为何露胎」去看器物。先找口沿，再对照展签和游戏手记。</p></div>
-    </section>
-    <section class="deck-slide deck-diagram" data-page="试点路线" hidden>
-      <div class="deck-copy"><p class="deck-eyebrow">营销 · 实施节奏</p><h2 tabindex="-1">先测试玩，再做馆内试点</h2>
-        <p class="deck-lead">首轮先收集真实反馈，再根据试玩与到馆表现决定后续投入。</p></div>
-      <ol class="deck-timeline">
-        <li><time>第 1 周</time><b>准备</b><p>史实审校、设备测试、完成预告和线索卡。</p></li>
-        <li><time>第 2 周</time><b>预热招募</b><p>发线索卡与短片，邀请首批试玩。</p></li>
-        <li><time>第 3–4 周</time><b>校园和社群试玩</b><p>比较各模式完局率，收集操作与理解反馈。</p></li>
-        <li><time>第 5 周起</time><b>争取馆内试点</b><p>尝试核物任务和「沉船档案公开日」。</p></li>
-      </ol>
-      <p class="deck-meta">长尾规划 · 馆际联动 → 文创小批试制、海丝餐桌快闪 → VR／MR 展陈</p>
-    </section>
-    <section class="deck-slide deck-diagram deck-conclusion" data-page="成果与验证" hidden>
-      <div class="deck-copy"><p class="deck-eyebrow">项目结语</p><h2 tabindex="-1">带着问题进展厅，<br>带着证据离开展厅</h2>
-        <p class="deck-lead">首轮试点验证两件事：玩家能否说出一件器物背后的历史关系，是否愿意在馆内寻找对应展品。</p></div>
-      <div class="deck-meaning-grid deck-status-list">
-        <article><span>已实现</span><b>可现场展示</b><p>三档网页游戏、调查手记、结算动画和展品浏览。</p></article>
-        <article><span>待验证</span><b>学习与参观反馈</b><p>用试玩记录、简短讨论和现场核物反馈建立首轮基线。</p></article>
-        <article><span>拟合作</span><b>展厅联动</b><p>馆方审校、展项许可与物料授权后开展线下体验。</p></article>
-      </div>
-    </section>
-  </div>
-  <nav class="deck-footer" aria-label="项目展示翻页">
-    <button type="button" id="deck-prev">← 上一页</button>
-    <div class="deck-pages"><div id="deck-dots"></div><span id="deck-page-number" role="status"></span></div>
-    <button type="button" id="deck-next">下一页 →</button>
-  </nav>
-  <span id="deck-fullscreen-status" role="status" hidden></span>
+  <iframe id="project-frame" title="沉没之前项目展示" data-src="project/index.html" allow="fullscreen"></iframe>
+  <button type="button" id="project-close">返回游戏 <span aria-hidden="true">↗</span></button>
 </dialog>
 <script src="dive/three.min.js"></script><script src="dive/maps.js"></script><script src="dive/ship.js"></script>
 <script src="dive/script.js"></script><script src="dive/reels.js"></script><script src="dive/dive.js"></script><script src="dive/instruments.js"></script><script src="dive/campaign.js"></script><script src="dive/experience.js"></script><script src="dive/presentation.js"></script></html>
