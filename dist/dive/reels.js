@@ -51,9 +51,9 @@ function playMemory(index){
   document.getElementById('filmname').textContent=pages[page].place;
   showMemorySpeaker('情境抉择','',question+'　·　请在十秒内决定');
   next.hidden=true;
-  function resolve(label){clearTimeout(crisisTimer);memory.querySelectorAll('.crisis').forEach(b=>b.remove());addNote(index,label+'（情境推演）');spendAir(3);present()}
+  function resolve(label){clearGameTimeout(crisisTimer);memory.querySelectorAll('.crisis').forEach(b=>b.remove());addNote(index,label+'（情境推演）');spendAir(3);present()}
   opts.forEach((label,i)=>{const b=document.createElement('button');b.className='crisis choice'+i;b.textContent=label;b.onclick=()=>resolve(label);memory.append(b)});
-  crisisTimer=setTimeout(()=>{if(memory.open&&token===run){resolve('仓促观察');page=Math.min(pages.length-1,pages.findIndex(b=>b.last)+1);present()}},10000)
+  crisisTimer=setGameTimeout(()=>{if(memory.open&&token===run){resolve('仓促观察');page=Math.min(pages.length-1,pages.findIndex(b=>b.last)+1);present()}},10000)
  }
  next.onclick=advance;
  if(mode==='intense')crisis();else present();
@@ -69,6 +69,7 @@ function playMemory(index){
  }
  function tick(now){
   if(token!==run||!memory.open)return;
+  if(gameTimedUiPaused){progressAt=now;animation=requestAnimationFrame(tick);return}
   const t=started?movie.currentTime:(now-fallbackTime)/1000;
   if(started){if(t!==progress){progress=t;progressAt=now}else if(now-progressAt>4500){fallback()}}
   if(started)next.hidden=true;
@@ -97,7 +98,7 @@ function playMemory(index){
  }
  animation=requestAnimationFrame(tick)
 }
-memory.onclose=()=>{clearTimeout(crisisTimer);memory.querySelectorAll('.crisis').forEach(b=>b.remove());run++;cancelAnimationFrame(animation);movie.onerror=movie.onended=movie.onplaying=null;for(const media of [movie,music]){media.pause();media.removeAttribute('src');media.load()}};
+memory.onclose=()=>{clearGameTimeout(crisisTimer);memory.querySelectorAll('.crisis').forEach(b=>b.remove());run++;cancelAnimationFrame(animation);movie.onerror=movie.onended=movie.onplaying=null;for(const media of [movie,music]){media.pause();media.removeAttribute('src');media.load()}};
 document.getElementById('backwater').onclick=()=>memory.close();
 // Draw the title's bathymetric contours at the current viewport aspect ratio.
 function chartTitle(){

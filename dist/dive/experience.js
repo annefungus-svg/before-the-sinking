@@ -76,7 +76,7 @@ $('log').onclick=showNotebook;
 
 let tutorialStage=-1, tutorialTimer=0;
 function showTutorial(stage){
- clearTimeout(tutorialTimer);
+ clearGameTimeout(tutorialTimer);
  tutorialStage=stage;
  const touch=matchMedia('(pointer: coarse)').matches;
  const steps=[
@@ -92,7 +92,7 @@ function showTutorial(stage){
  $('tutorial-step').textContent=steps[stage][0];
  $('tutorial-copy').textContent=steps[stage][1];
  $('dismiss-tutorial').hidden=stage!==2;
- if(stage===2)tutorialTimer=setTimeout(()=>showTutorial(-1),12000);
+ if(stage===2)tutorialTimer=setGameTimeout(()=>showTutorial(-1),12000);
 }
 $('dismiss-tutorial').onclick=()=>showTutorial(-1);
 
@@ -100,7 +100,7 @@ let projectRun=false;
 function returnToCover(){
  projectRun=false;
  caseClosing=false;
- clearTimeout(crisisTimer);
+ clearGameTimeout(crisisTimer);
  if(sheet.open)sheet.close();
  restoreCover();
 }

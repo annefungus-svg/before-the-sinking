@@ -1,5 +1,34 @@
 'use strict';
 const $=id=>document.getElementById(id),T=window.THREE;
+let gameTimedUiPaused=false;
+const gameTimers=new Set();
+function startGameTimer(timer){
+ timer.endsAt=performance.now()+timer.remaining;
+ timer.handle=setTimeout(()=>{
+  gameTimers.delete(timer);
+  timer.callback();
+ },timer.remaining);
+}
+function setGameTimeout(callback,remaining){
+ const timer={callback,remaining,endsAt:0,handle:0};
+ gameTimers.add(timer);
+ if(!gameTimedUiPaused)startGameTimer(timer);
+ return timer;
+}
+function clearGameTimeout(timer){
+ if(!gameTimers.delete(timer))return;
+ clearTimeout(timer.handle);
+}
+function pauseGameTimers(paused){
+ if(gameTimedUiPaused===paused)return;
+ gameTimedUiPaused=paused;
+ for(const timer of gameTimers){
+  if(paused){
+   clearTimeout(timer.handle);
+   timer.remaining=Math.max(0,timer.endsAt-performance.now());
+  }else startGameTimer(timer);
+ }
+}
 const canvas=$('sea'),cam=new T.PerspectiveCamera(61,1,.075,420);
 let renderer;
 try{renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}
@@ -162,12 +191,12 @@ function radioStep(){
 function beginOpening(){
  armAlarm();playHomeMusic();resetCampaign();logged.clear();syncClueCount();
  delete $('opening').dataset.rushed;delete $('opening').dataset.checked;
- $('start').disabled=true;$('show-project').disabled=true;
+ $('start').disabled=true;
  document.body.classList.add('blackcut');
- openingTimer=setTimeout(()=>{
+ openingTimer=setGameTimeout(()=>{
   openingTimer=0;
   document.body.classList.remove('blackcut');
-  $('start').disabled=false;$('show-project').disabled=false;
+  $('start').disabled=false;
   chapter=-3;$('cover').hidden=true;$('opening').hidden=false;$('log').disabled=true;radioStep();
  },850);
 }
@@ -222,7 +251,7 @@ function finish(){
 }
 $('finish').onclick=finish;
 function inspect(){
- if(!playing||sheet.open||memory.open||focus<0)return;
+ if(gameTimedUiPaused||!playing||sheet.open||memory.open||focus<0)return;
  logged.add(focus);
  addNote(focus,focusName);
  syncClueCount();
@@ -238,12 +267,12 @@ $('lamp').onclick=()=>{
  if(lamp.visible&&tutorialStage===0)showTutorial(1);
 };
 let pointer=null,lastX,lastY;
-canvas.onpointerdown=e=>{if(!playing||sheet.open||memory.open)return;pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(pointer)};
+canvas.onpointerdown=e=>{if(gameTimedUiPaused||!playing||sheet.open||memory.open)return;pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(pointer)};
 canvas.onpointermove=e=>{if(e.pointerId!==pointer)return;yaw-=(e.clientX-lastX)*.005;pitch=clamp(pitch-(e.clientY-lastY)*.004,-1.32,1.32);lastX=e.clientX;lastY=e.clientY};canvas.onlostpointercapture=()=>pointer=null;
 const pad=$('pad');function joystick(e){const r=pad.getBoundingClientRect();stick.x=clamp((e.clientX-r.left-r.width/2)/(r.width*.42),-1,1);stick.y=clamp((e.clientY-r.top-r.height/2)/(r.height*.42),-1,1);pad.firstChild.style.transform='translate('+stick.x*19+'px,'+stick.y*19+'px)'}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);joystick(e)};pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))joystick(e)};pad.onlostpointercapture=()=>{stick.x=stick.y=0;pad.firstChild.style.transform=''};
 for(const [id,dy] of [['rise',1],['sink',-1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);moveY=dy};b.onlostpointercapture=()=>moveY=0}
-addEventListener('keydown',e=>{if(!playing||sheet.open||memory.open)return;keys.add(e.code);if(e.code==='KeyE'&&!e.repeat)inspect();if(e.code.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();moveY=stick.x=stick.y=0});
+addEventListener('keydown',e=>{if(gameTimedUiPaused||!playing||sheet.open||memory.open)return;keys.add(e.code);if(e.code==='KeyE'&&!e.repeat)inspect();if(e.code.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();moveY=stick.x=stick.y=0});
 const direction=new T.Vector3(),offset=new T.Vector3(),test=new T.Vector3(),ray=new T.Ray(),hit=new T.Vector3();
 const artifactNames=new Set(['Qingbai bowl','Unglazed rim','Inscribed silver ingot','Stamped gold leaf','Nested weighing weights','Dehua powder box','Displaced box lid','Inscribed utensil','Navigation dial','Corroded needle','Bearing observation post','Survey bearing reference','Spice concretion','Route reference vessel','Second observation shelf']);
 const cargoBounds=ship.root.children.filter(m=>artifactNames.has(m.name)).map(m=>new T.Box3().setFromObject(m));
@@ -322,4 +351,4 @@ function update(dt){
  else if(effort>.08)spendAir(dt*(effort>1.2?.32:.16));
  $('depth').textContent=(42-cam.position.y).toFixed(1);$('air').textContent=Math.ceil(air);checkReserve();
 }
-let previous=performance.now();function frame(now){const frameDelta=(now-previous)/1000,dt=Math.min(.05,frameDelta);previous=now;if(chapter===3)descent(Math.max(0,frameDelta));else if(playing&&!sheet.open&&!memory.open)update(dt);dust.position.y=Math.sin(now*.00015)*.3;if(playing||chapter===3)renderer.render(scene,cam);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+let previous=performance.now();function frame(now){const frameDelta=(now-previous)/1000,dt=Math.min(.05,frameDelta);previous=now;if(gameTimedUiPaused){requestAnimationFrame(frame);return}if(chapter===3)descent(Math.max(0,frameDelta));else if(playing&&!sheet.open&&!memory.open)update(dt);dust.position.y=Math.sin(now*.00015)*.3;if(playing||chapter===3)renderer.render(scene,cam);requestAnimationFrame(frame)}requestAnimationFrame(frame);

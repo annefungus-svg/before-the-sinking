@@ -16,7 +16,7 @@ const crises=[
 const traceNames=[
  ['火照试片','五窑口与外销器形','船舱装载'],['隔舱与船型','星、日与指南针','季风与返航'],['码头抽解','香料用途','香料税与博买'],['临安金铺款识','天秤与砝码','货币与信用'],['钥匙交接','数货与馄饨','未复核的交班（情境演绎）'],['祈风石刻','公凭与贸易文献','船艏朝向']
 ];
-function resetCampaign(){ascentPlayed=false;ascentOutcome='';settlementPlayed=false;notes.clear();reserveWarnings.clear();caseClosing=false;clearTimeout(crisisTimer);clearTimeout(ascentTimer)}
+function resetCampaign(){ascentPlayed=false;ascentOutcome='';settlementPlayed=false;notes.clear();reserveWarnings.clear();caseClosing=false;clearGameTimeout(crisisTimer);clearGameTimeout(ascentTimer)}
 function spendAir(cost){air=Math.max(0,air-cost*(mode==='child'?.5:1))}
 function caseNote(i){const observations=(notes.get(i)||[]).join('、');return [cards[i].name,cards[i].text,observations&&'补充记录：'+observations,cards[i].limit].filter(Boolean).join('　')}
 function addNote(i,text){const list=notes.get(i)||[];if(!list.includes(text))list.push(text);notes.set(i,list)}
@@ -32,15 +32,11 @@ function forcedAscent(){
 }
 function playSettlement(outcome){
  if(settlement.open)return;
- if($('project-deck').open){
-  projectRun=true;
-  $('project-deck').close();
- }
  const startingFromCover=!$('cover').hidden;
  if(startingFromCover){resetCampaign();logged.clear();air=START_PRESSURE_BAR}
- clearTimeout(openingTimer);
- clearTimeout(crisisTimer);
- clearTimeout(ascentTimer);
+ clearGameTimeout(openingTimer);
+ clearGameTimeout(crisisTimer);
+ clearGameTimeout(ascentTimer);
  chapter=-1;
  playing=false;
  ascentOutcome=outcome;
@@ -50,7 +46,6 @@ function playSettlement(outcome){
  if(outcome==='depleted')air=0;
  $('air').textContent=Math.ceil(air);
  $('start').disabled=false;
- $('show-project').disabled=false;
  $('zhouVoice').pause();
  $('homeBgm').pause();
  document.body.classList.remove('blackcut','descending');
@@ -259,11 +254,11 @@ function showAscentSettlement(){
  settlement.showModal();
  $('settlement-title').focus();
  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:4400;
- ascentTimer=setTimeout(finishSettlement,duration);
+ ascentTimer=setGameTimeout(finishSettlement,duration);
 }
 function finishSettlement(){
  if(!settlement.open)return;
- clearTimeout(ascentTimer);
+ clearGameTimeout(ascentTimer);
  settlement.close();
  ascentPlayed=true;
  openBoard();
@@ -366,9 +361,9 @@ function openBoard(){
  if(!ascentPlayed){
   ascentPlayed=true;
   if(mode==='intense'){
-   const rise=()=>{clearTimeout(crisisTimer);openBoard()};
+   const rise=()=>{clearGameTimeout(crisisTimer);openBoard()};
    panel('上浮　／　剩余三十秒','渔网勾住了脚踝',['呼吸开始急促。老周在水面等你。'],[['割开渔网',rise],['退一步绕出去',rise]]);
-   crisisTimer=setTimeout(rise,30000)
+   crisisTimer=setGameTimeout(rise,30000)
   }else panel('上浮　／　防水对讲机','最后一次回望',['舷梯旁响起一声换气。老周接过气瓶：「上来就好。下面看到的，都记着了？」','甲板灯逐盏熄灭。脚下的木板，渐渐变成展厅的地砖。'],[['走向线索板',openBoard]]);
   return
  }
@@ -381,7 +376,7 @@ function openBoard(){
  const reason=ascentOutcome==='depleted'?'气量耗尽 · 紧急上浮':ascentOutcome==='shortcut'?'演示通关':'主动上浮';
  panel('博物馆　／　调查手记','沉船为什么沉没？',[
   reason+'，本局记录 '+logged.size+' / '+cards.length+' 类线索。',
-  '讲解员：「请选一个可能性，也可以选择保持未知，再看看你手头的证据能说明什么。」'
+  '请选择一种可能的解释，或选择「保持未知」，再看看现有证据能支持什么。'
  ],[['查看线索详情',()=>panel('博物馆　／　线索详情','已记录与未记录',entries,[['返回判断',openBoard]])],...options.map(i=>[screenplay.ends[i].title,()=>readEnding(i)])]);
  sheet.dataset.view='museum';
  mountClueReader();
