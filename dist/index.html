@@ -2,13 +2,22 @@
 <canvas id="sea" aria-label="第一人称沉船调查"></canvas><div class="shade"></div>
 <button class="quick-result" type="button" data-quick-result>一键通关</button>
 <button class="project-entry" id="show-project" type="button">项目展示</button>
+<button id="share-game" type="button" aria-haspopup="dialog">二维码分享</button>
+<dialog id="share-dialog" aria-labelledby="share-title">
+ <form method="dialog"><button class="share-close" aria-label="关闭分享">×</button></form>
+ <h2 id="share-title">扫码体验《沉没之前》</h2>
+ <a class="share-code" href="https://frolicking-phoenix-b7cc22.netlify.app/" aria-label="打开线上游戏">
+  <img src="media/share-qr.png" alt="《沉没之前》游戏二维码" width="320" height="320">
+ </a>
+ <div class="share-downloads"><a href="media/share-qr.png" download>保存二维码</a><a href="media/share-poster.png" download>下载海报</a></div>
+</dialog>
 <button id="toggle-fullscreen" type="button" aria-pressed="false" hidden>⛶ 全屏</button>
 <span id="fullscreen-status" role="status" hidden></span>
 <header><button id="log">调查手记 <b id="count">0 / 6</b></button></header>
-<main id="cover"><canvas id="chart" aria-hidden="true"></canvas><div class="titleblock"><small>FIELD EXPEDITION　/　南海Ⅰ号</small><h1>沉没之前</h1><div class="latin">Before the Sinking</div><p>二〇〇七年，南海。<br>整体打捞前夕，你接到了最后一次水下调查任务。</p><button class="primary" id="start">开始游戏</button></div></main>
-<section id="opening" hidden><small id="channel"></small><p id="line" aria-live="polite"></p><button id="proceed" class="primary">继续</button><button id="skipintro" hidden>略过引言</button></section>
-<audio id="homeBgm" preload="auto" loop src="media/Tide_of_the_Southern_Sun.mp3"></audio><audio id="zhouVoice" preload="auto" src="media/老周台词_高冷沉稳_对讲机.wav"></audio>
-<section id="instruments" hidden><div class="cross">·</div><div id="quest"><small>调查航标</small><strong id="objective"></strong><span id="way"></span></div><aside id="console"><small>潜水电脑　/　DIVE</small><div><span>深度</span><strong id="depth"></strong> m</div><div><span>瓶压</span><strong id="air"></strong> bar</div><div class="pulse"><span>心率</span><strong id="bpm">76</strong> bpm</div><canvas id="ecg" width="280" height="24" aria-hidden="true"></canvas></aside><button id="radar" aria-label="放大舱区地图" aria-expanded="false"><canvas id="navmap" width="400" height="400"></canvas><span>舱区图　⌖</span></button><div id="nearhint" role="status" hidden></div><section id="contact" aria-live="polite" hidden><small id="rx"></small><p id="message"></p><button id="reply" hidden>回复老周</button></section><div class="pad" id="pad"><i></i></div><div class="controls" title="电脑使用 WASD 移动、拖动转向、R/F 升降、E 记录；手机使用左侧摇杆，拖动画面转向。"><button id="rise">上浮 ↑</button><button id="sink">下潜 ↓</button><button id="lamp">探灯 · 关</button></div><div class="prompt"><span id="guide"></span><button id="inspect" hidden>观察</button></div><button id="finish">结束调查</button></section>
+<main id="cover"><canvas id="chart" aria-hidden="true"></canvas><div class="titleblock"><small>FIELD EXPEDITION　/　南海Ⅰ号</small><h1>沉没之前</h1><div class="latin">Before the Sinking</div><p>二〇〇七年，南海。<br>整体打捞前夕，你接到了只有一次机会的水下调查任务。</p><button class="primary" id="start">开始游戏</button></div></main>
+<section id="opening" aria-label="引言与下潜" hidden><img id="zhou-portrait" src="media/role-zhou.webp" alt="" hidden><p id="line" aria-live="polite"></p><button id="proceed" class="scene-hit" aria-label="推进场景"></button></section>
+<audio id="ascent-voice" preload="auto" src="media/ascent-alert.wav"></audio><audio id="homeBgm" preload="auto" loop src="media/Tide_of_the_Southern_Sun.mp3"></audio><audio id="storyBgm" preload="metadata" loop src="media/Where_Emperors_Walked.mp3"></audio><audio id="zhouVoice" preload="none"></audio><audio id="dive-water" preload="metadata" src="media/voice/water.m4a" loop></audio>
+<section id="instruments" hidden><div class="cross">·</div><div id="quest"><small>调查航标</small><strong id="objective"></strong><span id="way"></span></div><aside id="console"><small>潜水电脑　/　DIVE</small><div><span>深度</span><strong id="depth"></strong> m</div><div><span>瓶压</span><strong id="air"></strong> bar</div><div class="pulse"><span>心率</span><strong id="bpm">76</strong> bpm</div><canvas id="ecg" width="280" height="24" aria-hidden="true"></canvas></aside><button id="radar" aria-label="放大舱区地图" aria-expanded="false"><canvas data-water="map" aria-hidden="true"></canvas><canvas id="navmap" width="400" height="400"></canvas><span>舱区图　⌖</span></button><div id="nearhint" role="status" hidden></div><section id="contact" aria-live="polite" aria-atomic="true" hidden><p id="message"></p></section><div class="pad" id="pad"><i></i></div><div class="controls" title="电脑使用 WASD 移动、拖动转向、R/F 升降、E 记录；手机使用左侧摇杆，拖动画面转向。"><button id="rise">上浮 ↑</button><button id="sink">下潜 ↓</button><button id="lamp">探灯 · 关</button></div><div class="prompt"><span id="guide"></span><button id="inspect" hidden>观察</button></div><button id="finish">结束调查</button></section>
 
 <section id="dive-tutorial" aria-label="操作引导" hidden>
   <small id="tutorial-step"></small><p id="tutorial-copy" role="status"></p>
@@ -16,26 +25,36 @@
 </section>
 <button id="demo-clue" type="button" hidden>演示 · 靠近香料罐</button>
 <dialog id="sheet" aria-labelledby="heading">
+  <canvas data-water="glass" aria-hidden="true"></canvas>
   <div class="sheet-tools"><button class="quick-result" type="button" data-quick-result>一键通关</button></div>
-  <small id="tag"></small><h2 id="heading"></h2><div id="body"></div><button class="primary" id="close">返回</button>
+  <div id="predive-backdrop" aria-hidden="true"><canvas data-water="mode"></canvas></div><small id="tag"></small>
+  <fieldset id="mode-voice">
+    <legend>选择你的语音</legend>
+    <button type="button" data-voice-pack="a" aria-pressed="false">A · 女声 <span aria-hidden="true">▷</span></button>
+    <button type="button" data-voice-pack="b" aria-pressed="true">B · 男声 <span aria-hidden="true">▷</span></button>
+  </fieldset>
+  <h2 id="heading"></h2><div id="body"></div><button class="primary" id="close">返回</button>
 </dialog>
 <dialog id="memory">
   <canvas id="reel"></canvas><video id="movie" playsinline hidden></video>
   <button class="quick-result" type="button" data-quick-result>一键通关</button>
   <div id="paper-figure" aria-hidden="true" hidden></div>
-  <div class="cinema"><small id="filmstatus">南宋回闪 · 情境演绎</small><h2 id="filmname"></h2><strong id="speaker"></strong><p id="captions"></p></div>
-  <button id="nextbeat"></button><button id="backwater">返回水下</button><div id="white"></div>
+  <div id="paper-counterpart" aria-hidden="true" hidden></div>
+  <div class="cinema"><h2 id="filmname"></h2><strong id="speaker"></strong><p id="captions"></p></div>
+  <button class="scene-hit" id="nextbeat" aria-label="推进回闪"></button><button id="backwater">返回水下</button><div id="white"></div>
 </dialog>
 <dialog id="settlement" aria-labelledby="settlement-title">
+  <div class="ascent-veil" aria-hidden="true"></div>
   <div class="settlement-light" aria-hidden="true"></div>
   <div class="settlement-frame" aria-hidden="true"></div>
   <div class="settlement-ring" aria-hidden="true"></div>
   <div id="settlement-particles" aria-hidden="true"></div>
   <div class="settlement-content">
-    <span class="settlement-kicker">紧急上浮 · 沉船调查档案</span>
+    <p id="ascent-alert" role="alert" hidden>已到最低安全气体余量，强制执行上升程序</p><span class="settlement-kicker">紧急上浮 · 沉船调查档案</span>
     <p class="settlement-pressure"><strong>0</strong> bar <span>瓶压归零</span></p>
     <h2 id="settlement-title" tabindex="-1">调查结算</h2>
     <p id="settlement-evidence"></p>
+    <p id="settlement-achievement" hidden>达成全收集成就</p>
   </div>
   <button type="button" id="settlement-next">跳过动画 · 前往展厅 →</button>
 </dialog>
@@ -44,4 +63,4 @@
   <button type="button" id="project-close">返回游戏 <span aria-hidden="true">↗</span></button>
 </dialog>
 <script src="dive/three.min.js"></script><script src="dive/maps.js"></script><script src="dive/ship.js"></script>
-<script src="dive/script.js"></script><script src="dive/reels.js"></script><script src="dive/dive.js"></script><script src="dive/instruments.js"></script><script src="dive/campaign.js"></script><script src="dive/experience.js"></script><script src="dive/presentation.js"></script></html>
+<script src="dive/script.js"></script><script src="dive/reels.js"></script><script src="dive/dive.js"></script><script src="dive/instruments.js"></script><script src="dive/campaign.js"></script><script src="dive/experience.js"></script><script src="dive/presentation.js"></script><script src="project/water.js"></script></html>
