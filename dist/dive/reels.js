@@ -4,21 +4,34 @@ const flashbacks=screenplay.chapters.map(ch=>({name:ch.title,video:'',music:'',c
 const memory=document.getElementById('memory'),movie=document.getElementById('movie'),music=new Audio();
 let animation=0,run=0;
 const leadPortraits=['kiln','navigator','interpreter','goldsmith','hold','prayer'];
-const supportingPortraits={'阿拉伯商人':'merchant','差役':'clerk','纲首':'captain'};
-function showMemorySpeaker(role, figure, text) {
+const portraitNames=[...leadPortraits,'merchant','clerk','captain','scholar','attendant','zhou'];
+const portraitAssets=portraitNames.map(name=>{const image=new Image();image.src='media/'+({merchant:'quanzhou-merchant',clerk:'quanzhou-clerk',interpreter:'quanzhou-interpreter'}[name]||'role-'+name)+'.webp';image.decode().catch(()=>{});return image});
+const supportingPortraits={'文人':'scholar','阿拉伯商人':'merchant','差役':'clerk','纲首':'captain','侍女':'attendant'};
+function showMemorySpeaker(role, figure, text, pair=false) {
  const speaker=document.getElementById('speaker');
  const portrait=document.getElementById('paper-figure');
  speaker.textContent=role;
- portrait.dataset.figure=figure;
- portrait.hidden=!figure;
- document.getElementById('captions').textContent=text;
+ portrait.dataset.figure=pair?'scholar':figure;
+ portrait.hidden=!pair&&!figure;
+ document.getElementById('paper-counterpart').hidden=!pair;
+ memory.toggleAttribute('data-pair',pair);
+ memory.dataset.speaker=role;
+ const captions=document.getElementById('captions');
+ captions.replaceChildren();
+ const tail=text.match(/[^\s]{2,4}[。？！]$/u);
+ if(!tail){captions.textContent=text;return}
+ captions.append(text.slice(0,tail.index));
+ const kept=document.createElement('span');kept.className='keep-tail';kept.textContent=tail[0];captions.append(kept);
 }
 function playMemory(index){
+ stopReturnRadio();
+ playSceneVoice();
+ diveWater.pause();
  window.lastMemoryIndex=index;
  const film=flashbacks[index],token=++run;
  const canvas=document.getElementById('reel'),ctx=canvas.getContext('2d');
  canvas.width=960;canvas.height=540;
- memory.showModal();document.getElementById('backwater').focus();
+ memory.showModal();
  document.getElementById('filmname').textContent=film.name;
  let fallbackTime=performance.now(),started=false,progress=0,progressAt=fallbackTime;
  function fallback(){
@@ -35,33 +48,44 @@ function playMemory(index){
   const match=beat.text.match(/^([^\s（(]{1,12})(?:[（(]([^）)]+)[）)])?　+(.+)$/s);
   document.getElementById('filmname').textContent=beat.place;
   const isPlayer=match?.[1]==='林溯';
-  const role=isPlayer?(match[2]||chapter.role):(match?.[1]||'旁白');
+  const role=isPlayer?(match[2]||chapter.role):(match?.[1]||'');
   const figure=isPlayer?leadPortraits[index]:match?(supportingPortraits[role]||'guest'):'';
-  showMemorySpeaker(role,figure,match?.[3]||beat.text);
-  next.textContent=beat.last?(actions[index][Math.min(beat.n,2)]||'记录观察'):'继续';
+  const text=match?.[3]||beat.text;
+  const stageDirection=text.startsWith('（')&&text.indexOf('）')===text.length-1;
+  const pair=index===2&&beat.n===1;
+  showMemorySpeaker(role,figure,text,pair);
+  if(linVoicePack==='a')playSceneVoice(isPlayer&&!stageDirection?'lin-a-memory-'+index+'-'+page:null);
+  next.setAttribute('aria-label',beat.last?(actions[index][Math.min(beat.n,2)]||'记录观察'):'推进回闪');
   next.hidden=false
  }
  function advance(){
   const beat=pages[page];
   if(beat.last){addNote(index,traceNames[index][Math.min(beat.n,2)])}
-  if(++page>=pages.length||air<=0){memory.close();return}present()
+  if(++page>=pages.length){memory.close();return}present()
  }
  function crisis(){
   const [question,...opts]=crises[index];
   document.getElementById('filmname').textContent=pages[page].place;
   showMemorySpeaker('情境抉择','',question+'　·　请在十秒内决定');
   next.hidden=true;
-  function resolve(label){clearGameTimeout(crisisTimer);memory.querySelectorAll('.crisis').forEach(b=>b.remove());addNote(index,label+'（情境推演）');spendAir(3);present()}
+  function resolve(label){clearGameTimeout(crisisTimer);memory.querySelectorAll('.crisis').forEach(b=>b.remove());addNote(index,label+'（情境推演）');if(spendAir(3))present()}
   opts.forEach((label,i)=>{const b=document.createElement('button');b.className='crisis choice'+i;b.textContent=label;b.onclick=()=>resolve(label);memory.append(b)});
   crisisTimer=setGameTimeout(()=>{if(memory.open&&token===run){resolve('仓促观察');page=Math.min(pages.length-1,pages.findIndex(b=>b.last)+1);present()}},10000)
  }
  next.onclick=advance;
- if(mode==='intense')crisis();else present();
+ if(mode==='intense'){
+  crisis();
+  memory.querySelector('.crisis')?.focus({preventScroll:true});
+ }else{
+  present();
+  next.focus({preventScroll:true});
+ }
  if(film.video){
   movie.src=film.video;
   movie.onerror=fallback;
   movie.onplaying=()=>{
    started=true;movie.hidden=false;progressAt=performance.now();
+   playSceneVoice();
    showMemorySpeaker('','', '');
   };
   movie.onended=()=>memory.close();
@@ -98,7 +122,7 @@ function playMemory(index){
  }
  animation=requestAnimationFrame(tick)
 }
-memory.onclose=()=>{clearGameTimeout(crisisTimer);memory.querySelectorAll('.crisis').forEach(b=>b.remove());run++;cancelAnimationFrame(animation);movie.onerror=movie.onended=movie.onplaying=null;for(const media of [movie,music]){media.pause();media.removeAttribute('src');media.load()}};
+memory.onclose=()=>{playSceneVoice();clearGameTimeout(crisisTimer);memory.querySelectorAll('.crisis').forEach(b=>b.remove());run++;cancelAnimationFrame(animation);movie.onerror=movie.onended=movie.onplaying=null;for(const media of [movie,music]){media.pause();media.removeAttribute('src');media.load()}};
 document.getElementById('backwater').onclick=()=>memory.close();
 // Draw the title's bathymetric contours at the current viewport aspect ratio.
 function chartTitle(){

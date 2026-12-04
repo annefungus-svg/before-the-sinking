@@ -1,4 +1,6 @@
 const projectDeck=$('project-deck');
+const shareDialog=$('share-dialog');
+$('share-game').onclick=()=>shareDialog.showModal();
 const projectFrame=$('project-frame');
 const hostedProject=location.protocol==='file:'?'*':location.origin;
 let projectTrigger;
@@ -15,7 +17,7 @@ function openProject(trigger){
  keys.clear();
  stick.x=stick.y=moveY=0;
  pauseGameTimers(true);
- resumedMedia=[$('zhouVoice'),movie,music].filter(media=>!media.paused);
+ resumedMedia=[sceneVoice,voicePreview,diveWater,$('ascent-voice'),movie,music].filter(media=>!media.paused);
  for(const media of resumedMedia)media.pause();
  if(!projectFrame.hasAttribute('src'))projectFrame.src=projectFrame.dataset.src;
  projectDeck.showModal();
@@ -29,13 +31,14 @@ function resumeProject(){
  openProject();
 }
 function enterFromProject(){
- const fromCover=!$('cover').hidden&&!openingTimer&&!sheet.open;
+ const fromCover=!$('cover').hidden&&!sheet.open;
  finishProject();
  if(!fromCover)return;
  projectRun=true;
  mode='standard';
  armAlarm();
  surfaceReveal();
+ playMusicForScreen();
 }
 projectDeck.addEventListener('close',()=>{
  if(projectDeck.open)return;
@@ -44,6 +47,7 @@ projectDeck.addEventListener('close',()=>{
  for(const media of resumedMedia){
   if(media===music&&!musicEnabled)continue;
   if(media===movie&&!memory.open)continue;
+  if(media===voicePreview&&(!sheet.open||sheet.dataset.view!=='mode'))continue;
   media.play().catch(()=>{});
  }
  resumedMedia=[];
