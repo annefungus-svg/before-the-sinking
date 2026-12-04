@@ -4,9 +4,12 @@ const flashbacks=screenplay.chapters.map(ch=>({name:ch.title,video:'',music:'',c
 const memory=document.getElementById('memory'),movie=document.getElementById('movie'),music=new Audio();
 let animation=0,run=0;
 const leadPortraits=['kiln','navigator','interpreter','goldsmith','hold','prayer'];
-const portraitNames=[...leadPortraits,'merchant','clerk','captain','scholar','attendant','zhou'];
+const portraitNames=[...leadPortraits,'merchant','clerk','captain','scholar','attendant','ritual-aide','office-assistant','zhou'];
 const portraitAssets=portraitNames.map(name=>{const image=new Image();image.src='media/'+({merchant:'quanzhou-merchant',clerk:'quanzhou-clerk',interpreter:'quanzhou-interpreter'}[name]||'role-'+name)+'.webp';image.decode().catch(()=>{});return image});
-const supportingPortraits={'文人':'scholar','阿拉伯商人':'merchant','差役':'clerk','纲首':'captain','侍女':'attendant'};
+const supportingPortraits={
+ '文人':'scholar','阿拉伯商人':'merchant','差役':'clerk','纲首':'captain','侍女':'attendant',
+ '随从':'ritual-aide','助手':'office-assistant'
+};
 function showMemorySpeaker(role, figure, text, pair=false) {
  const speaker=document.getElementById('speaker');
  const portrait=document.getElementById('paper-figure');

@@ -87,6 +87,8 @@ body.descending #opening #line{margin:0}
 #memory .crisis{white-space:normal;max-width:46vw}
 #paper-figure[data-figure="scholar"]{background-image:url('../media/role-scholar.webp');mask-image:linear-gradient(to top,transparent,#000 15%)}
 #paper-figure[data-figure="attendant"]{background-image:url('../media/role-attendant.webp');mask-image:linear-gradient(to top,transparent,#000 15%)}
+#paper-figure[data-figure="ritual-aide"]{background-image:url('../media/role-ritual-aide.webp');mask-image:linear-gradient(to top,transparent,#000 15%)}
+#paper-figure[data-figure="office-assistant"]{background-image:url('../media/role-office-assistant.webp');mask-image:linear-gradient(to top,transparent,#000 15%)}
 #memory[data-pair]:has(#paper-figure) .cinema{padding-inline:27vw;text-align:center}
 #memory[data-pair] #paper-figure,#memory #paper-counterpart{
  position:absolute;z-index:2;pointer-events:none;bottom:4dvh;width:24vw;height:min(70dvh,46vw);
@@ -105,11 +107,10 @@ body.descending #opening #line{margin:0}
  #memory[data-pair] #paper-figure,#memory #paper-counterpart{width:45vw;height:min(52dvh,88vw);bottom:34dvh}
 }
 #contact{
- position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,42rem);
- text-align:center;color:#f7f4e8;text-shadow:0 1px 4px #020b17,0 2px 14px #020b17;pointer-events:none;
+ position:absolute;z-index:4;left:50%;top:67%;transform:translate(-50%,-50%);width:min(83vw,37rem);
+ text-align:center;color:#f4d698;text-shadow:0 1px 4px #020b17,0 2px 14px #020b17;pointer-events:none;
 }
-#contact #message{margin:0;font:500 clamp(17px,3.5vmin,31px)/1.55 'Songti SC',STSong,serif;text-wrap:balance}
-#instruments:has(#contact:not([hidden])) .cross{visibility:hidden}
+#contact #message{margin:0;font:500 clamp(13px,2.7vmin,21px)/1.55 'Songti SC',STSong,serif;text-wrap:balance}
 #sheet[data-view="mode"],#opening{isolation:isolate}
 #sheet[data-view="mode"]{overflow:hidden}
 #predive-backdrop{

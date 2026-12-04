@@ -214,7 +214,7 @@ function playStoryMusic(){
   const start=performance.now();
   const fade=now=>{
    if(storyMusic.paused)return;
-   storyMusic.volume=Math.min(.20,.20*(now-start)/900);
+   storyMusic.volume=T.MathUtils.clamp(.20*(now-start)/900,0,.20);
    if(storyMusic.volume<.20)requestAnimationFrame(fade);
   };
   requestAnimationFrame(fade);
