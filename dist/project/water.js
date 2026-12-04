@@ -1,7 +1,8 @@
 'use strict';
 
-{
- const canvas = document.getElementById('water-surface');
+for(const canvas of document.querySelectorAll('#water-surface,[data-water]')){
+ const projectSurface=canvas.id==='water-surface';
+ const host=canvas.parentElement;
  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
  const root = document.documentElement;
  let frame = 0;
@@ -97,15 +98,15 @@
 
  function paint(time) {
   frame=0;
-  if (!shown||document.hidden||!lighting) return;
+  if (!shown||document.hidden||!lighting||!canvas.getClientRects().length) return;
   const animated=!reducedMotion.matches;
   if (time-previous>=32||!animated) {
    if (animated&&previous>=0) motionTime+=Math.min(time-previous,80)*.001;
    previous=time;
    const {gl,size,time:clock,depth,pulse}=lighting;
    const ratio=Math.min(.74,960/Math.max(innerWidth,innerHeight));
-   const width=Math.max(1,Math.round(innerWidth*ratio));
-   const height=Math.max(1,Math.round(innerHeight*ratio));
+   const width=Math.max(1,Math.round(canvas.clientWidth*ratio));
+   const height=Math.max(1,Math.round(canvas.clientHeight*ratio));
    if (canvas.width!==width||canvas.height!==height) {
     canvas.width=width;
     canvas.height=height;
@@ -128,13 +129,13 @@
  function show() {
   try {lighting=initLighting()}
   catch {lighting=null}
-  root.classList.toggle('live-water',Boolean(lighting));
+  (projectSurface?root:host).classList.toggle('live-water',Boolean(lighting));
   schedule();
  }
  canvas.addEventListener('webglcontextlost',event=>{
   event.preventDefault();
   lighting=null;
-  root.classList.remove('live-water');
+  (projectSurface?root:host).classList.remove('live-water');
  });
  canvas.addEventListener('webglcontextrestored',show);
  const marketing = document.getElementById('marketing');
@@ -144,7 +145,8 @@
   spotlight.disconnect();
   schedule();
  },{rootMargin:'0px 0px -40% 0px'});
- spotlight.observe(marketing);
+ if(marketing)spotlight.observe(marketing);
+ new ResizeObserver(schedule).observe(canvas);
  if(window.parent!==window){
   addEventListener('message',event=>{
    if(event.source!==window.parent||event.origin!==(location.protocol==='file:'?'null':location.origin))return;
