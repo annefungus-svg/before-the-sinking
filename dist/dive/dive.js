@@ -39,8 +39,32 @@ function texture(url,color){const tex=new T.TextureLoader().load(url);if(color)t
 const ship=buildShip(T,texture(woodURL,true),texture(grainURL,false));
 const boxes=ship.solids.map(m=>new T.Box3().setFromObject(m));
 // Batch repeated timbers and cargo for mobile rendering.
+const waterClock={value:0};
+function shadeUnderwater(material){
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.waterClock=waterClock;
+  shader.vertexShader='varying vec3 underwaterPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+   vec4 underwaterWorld=vec4(transformed,1.0);
+   #ifdef USE_INSTANCING
+    underwaterWorld=instanceMatrix*underwaterWorld;
+   #endif
+   underwaterPoint=(modelMatrix*underwaterWorld).xyz;
+   #include <project_vertex>`);
+  shader.fragmentShader='uniform float waterClock; varying vec3 underwaterPoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec2 waterUV=underwaterPoint.xz;
+   float ripples=sin(waterUV.x*.72+sin(waterUV.y*.43+waterClock*.74))+
+                 cos(waterUV.y*.66+sin(waterUV.x*.51-waterClock*.65));
+   float bands=pow(max(0.0,1.0-abs(ripples)),5.0);
+   float grain=sin(dot(underwaterPoint,vec3(20.3,32.4,26.2)));
+   outgoingLight*=1.0+grain*.045;
+   outgoingLight+=diffuseColor.rgb*vec3(.11,.53,.63)*bands*.23;
+   #include <opaque_fragment>`);
+ };
+ return material;
+}
 const groups=new Map();
 for(const m of ship.root.children){const k=m.geometry.uuid+m.material.uuid;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)}
+for(const material of new Set(ship.root.children.map(mesh=>mesh.material)))shadeUnderwater(material);
 for(const list of groups.values()){const mesh=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m.matrixWorld));mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh)}
 const ambient=new T.HemisphereLight(0x9fc4cf,0x243037,.4);scene.add(ambient);
 const sun=new T.DirectionalLight(0x97c1d3,.32);sun.position.set(-7,15,-8);scene.add(sun);
@@ -55,7 +79,7 @@ const p=floor.attributes.position,colors=[];
 for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.sin(x*2.41+z*.6)*.038+Math.sin(z*.63+x*.35)*.12;
 const localX=Math.sign(x)*900*(Math.abs(x)/900)**1.65,localZ=Math.sign(z)*900*(Math.abs(z)/900)**1.65;
  p.setXYZ(i,localX,bedHeight(localX,localZ),localZ);const c=new T.Color(0x7d8271).multiplyScalar(.84+r);colors.push(c.r,c.g,c.b)}
-floor.setAttribute('color',new T.Float32BufferAttribute(colors,3));floor.computeVertexNormals();scene.add(new T.Mesh(floor,new T.MeshStandardMaterial({vertexColors:true,roughness:1})));
+floor.setAttribute('color',new T.Float32BufferAttribute(colors,3));floor.computeVertexNormals();scene.add(new T.Mesh(floor,shadeUnderwater(new T.MeshStandardMaterial({vertexColors:true,roughness:1}))));
 let randomSeed=135;function rnd(){randomSeed=(1664525*randomSeed+1013904223)>>>0;return randomSeed/4294967296}
 const stonePalette=[0x554e41,0x686456,0x71695c,0x565950];
 for(let k=0;k<4;k++){
@@ -114,6 +138,7 @@ const clamp=T.MathUtils.clamp;cam.rotation.order='YXZ';
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 function dialog(tag,title,lines,label='继续探索'){keys.clear();stick.x=stick.y=moveY=0;$('tag').textContent=tag;$('heading').textContent=title;$('body').replaceChildren(...lines.map(t=>{let el=document.createElement('p');el.textContent=t;return el}));$('close').textContent=label;$('close').hidden=false;if(!sheet.open)sheet.showModal()}
 function enter(){
+ playDiveWater();
  resetTelemetry();resetCampaign();routeIndex=0;playing=true;finished=false;
  logged.clear();syncClueCount();
  air=START_PRESSURE_BAR-diveModes[mode].descentCost;
@@ -125,7 +150,7 @@ function enter(){
  document.body.classList.add('play');
  showTutorial(0);
 }
-let chapter=-1, elapsed=0, openingTimer=0;
+let chapter=-1, elapsed=0;
 const radioLines=[
  ['防水对讲机　／　老周','都检查过了？'],
  ['潜水员　／　林溯',`检查过了。气瓶满的，${START_PRESSURE_BAR} bar。`],
@@ -134,9 +159,44 @@ const radioLines=[
 const introduction=[
  ['档案引言　／　南海Ⅰ号','二〇〇七年十二月，广东台山与阳江交界海域。\n八百多年前，一艘商船沉在这里。船体完整，货物还按原位码在舱里。后来，人们从这里清理出十八万件套文物。\n\n它为什么沉，至今没有答案。'],
  ['打捞前夕　／　最后的原貌','三天后，一只五千五百吨的钢沉箱会把整艘船连同泥沙一起托出水面。\n\n这是它沉没以来，最后一次以原来的样子留在海底。'],
- ['任务简报　／　调查员 林溯',`本次任务：打捞前最后一次水下调查。\n记录六类遗存：瓷器、香料、钱币与贸易、航海技术、船上生活、航线与文献。\n\n气瓶满压 ${START_PRESSURE_BAR} bar。请留意余压，及时上浮。`]
+ ['任务简报　／　调查员 林溯',`本次任务：打捞前最后一次水下调查。\n记录六类遗存：瓷器、香料、钱币与贸易、航海技术、船上生活、航线与文献。\n\n气瓶满压 ${START_PRESSURE_BAR} bar。余压降至 50 bar 时，系统立即启动上升程序。`]
 ];
 const homeMusic=$('homeBgm');
+const storyMusic=$('storyBgm');
+const sceneVoice=$('zhouVoice');
+const diveWater=$('dive-water');
+let linVoicePack='b';
+diveWater.volume=.21;
+let voiceTimer=0,voiceRequest=0;
+function playSceneVoice(clip,onDone){
+ const request=++voiceRequest;
+ clearGameTimeout(voiceTimer);
+ sceneVoice.onended=sceneVoice.onerror=null;
+ sceneVoice.pause();
+ if(!clip){
+  if(onDone)voiceTimer=setGameTimeout(onDone,3000);
+  return;
+ }
+ const finish=delay=>{
+  if(request!==voiceRequest)return;
+  sceneVoice.onended=sceneVoice.onerror=null;
+  clearGameTimeout(voiceTimer);
+  voiceTimer=setGameTimeout(onDone,delay);
+ };
+ sceneVoice.src='media/voice/'+clip+'.m4a';
+ if(onDone){
+  sceneVoice.onended=()=>finish(250);
+  sceneVoice.onerror=()=>finish(3000);
+  voiceTimer=setGameTimeout(()=>finish(0),5000);
+ }
+ sceneVoice.play().then(()=>{
+  if(!onDone||request!==voiceRequest||!sceneVoice.onended)return;
+  clearGameTimeout(voiceTimer);
+  const duration=Number.isFinite(sceneVoice.duration)?sceneVoice.duration*1000:15000;
+  voiceTimer=setGameTimeout(()=>finish(0),Math.ceil(duration)+3000);
+ }).catch(()=>{if(onDone&&sceneVoice.onended)finish(3000)});
+}
+function playDiveWater(){diveWater.play().catch(()=>{})}
 let musicEnabled=true;
 let musicFade=0;
 try{musicEnabled=localStorage.getItem('bts-music')!=='off'}catch{}
@@ -146,8 +206,23 @@ function playHomeMusic(){
  homeMusic.volume=.52;
  homeMusic.play().catch(()=>{});
 }
+function playStoryMusic(){
+ if(!musicEnabled||!storyMusic.paused)return;
+ fadeHomeMusic();
+ storyMusic.volume=0;
+ storyMusic.play().then(()=>{
+  const start=performance.now();
+  const fade=now=>{
+   if(storyMusic.paused)return;
+   storyMusic.volume=T.MathUtils.clamp(.20*(now-start)/900,0,.20);
+   if(storyMusic.volume<.20)requestAnimationFrame(fade);
+  };
+  requestAnimationFrame(fade);
+ }).catch(()=>{});
+}
 function playMusicForScreen(){
- if(!$('cover').hidden||!$('opening').hidden||$('project-deck').open)playHomeMusic();
+ if($('cover').hidden)playStoryMusic();
+ else playHomeMusic();
 }
 function startHomeMusic(){
  homeMusic.autoplay=false;
@@ -179,70 +254,87 @@ function setMusicEnabled(enabled){
   if(memory.open&&music.getAttribute('src'))music.play().catch(()=>{});
  }else{
   homeMusic.pause();
+  storyMusic.pause();
   music.pause();
  }
 }
+function sceneCopy(text){
+ const line=$('line');
+ line.replaceChildren(...text.split(/\n+/).map(part=>{
+  const span=document.createElement('span');
+  const ending=part.match(/[^\s]{2,4}[。？！”]$/u);
+  if(ending){span.append(part.slice(0,ending.index));const tail=document.createElement('span');tail.className='keep-tail';tail.textContent=ending[0];span.append(tail)}
+  else span.textContent=part;
+  return span;
+ }));
+}
 function radioStep(){
- if(chapter<0){const [role,text]=introduction[chapter+3];$('channel').textContent=role;$('line').textContent=text;$('proceed').textContent=chapter===-1?'进入对讲':'继续';$('skipintro').hidden=false;return}
- const [role,text]=radioLines[chapter];$('channel').textContent=role;$('line').textContent=text;
- $('skipintro').hidden=true;$('proceed').textContent=['回应老周','确认下潜','松手入水'][chapter];
- if(chapter===0){const voice=$('zhouVoice');voice.currentTime=0;voice.play().catch(()=>{})}
+ const line=chapter<0?introduction[chapter+3][1]:radioLines[chapter][1];
+ const zhou=chapter===0||chapter===2;
+ $('zhou-portrait').hidden=!zhou;
+ $('opening').classList.toggle('has-portrait',zhou);
+ sceneCopy(chapter<0?line:(zhou?'老周：':'林溯【你】：')+line);
+ playSceneVoice(['narrator-01','narrator-02','narrator-03','zhou-01','lin-'+linVoicePack+'-reply','zhou-02'][chapter+3]);
 }
 function beginOpening(){
- armAlarm();playHomeMusic();resetCampaign();logged.clear();syncClueCount();
+ $('proceed').hidden=false;
+ armAlarm();resetCampaign();logged.clear();syncClueCount();
  delete $('opening').dataset.rushed;delete $('opening').dataset.checked;
- $('start').disabled=true;
- document.body.classList.add('blackcut');
- openingTimer=setGameTimeout(()=>{
-  openingTimer=0;
-  document.body.classList.remove('blackcut');
-  $('start').disabled=false;
-  chapter=-3;$('cover').hidden=true;$('opening').hidden=false;$('log').disabled=true;radioStep();
- },850);
+ const opening=$('opening');
+ opening.prepend($('predive-backdrop'));
+ chapter=-3;$('cover').hidden=true;opening.hidden=false;$('log').disabled=true;playMusicForScreen();radioStep();
 }
-$('skipintro').onclick=()=>{chapter=0;radioStep()};
-function surfaceReveal(){cam.far=420;cam.updateProjectionMatrix();chapter=-1;$('opening').hidden=true;$('log').disabled=false;document.body.classList.remove('descending');scene.fog.density=.035;fadeHomeMusic();enter()}
+function surfaceReveal(){cam.far=420;cam.updateProjectionMatrix();chapter=-1;$('opening').hidden=true;$('log').disabled=false;document.body.classList.remove('descending');scene.fog.density=.035;enter()}
 $('proceed').onclick=()=>{
- if(chapter<0){chapter++;if(chapter===0){radioStep()}else radioStep();return}
- if(chapter===3){surfaceReveal();return}
- if(chapter===2&&mode==='intense'&&!$('opening').dataset.checked){
-  $('opening').dataset.checked='yes';$('line').textContent='呼吸器里响起一声短促的金属摩擦。先检查，还是直接下潜？';
-  $('proceed').textContent='检查调节器后下潜';
-  const rush=document.createElement('button');rush.id='rush';rush.textContent='稳住呼吸，直接下潜';rush.onclick=()=>{$('opening').dataset.rushed='yes';$('proceed').click()};$('opening').append(rush);return
- }
- $('rush')?.remove();
- chapter++;if(chapter<3){radioStep();return}
- elapsed=0;document.body.classList.add('descending');$('proceed').textContent='略过下潜';descent(0)
+ if(chapter===3)return;
+ if(++chapter<3){radioStep();return}
+ elapsed=0;
+ delete $('line').dataset.descent;
+ $('zhou-portrait').hidden=true;
+ $('opening').classList.remove('has-portrait');
+ $('proceed').hidden=true;
+ document.body.classList.add('descending');
+ playDiveWater();
+ descent(0);
 };
 function descent(dt){
- elapsed+=dt;const t=Math.min(1,elapsed/20),e=t*t*(3-2*t);
- cam.far=48+72*e;cam.updateProjectionMatrix();
- const glide=T.MathUtils.smoothstep(t,.26,1);
- cam.position.set(94-49*glide,42-27.8*e,57-55.15*glide);
- cam.rotation.set(-.95+.87*glide,2.87-1.30*glide,0,'YXZ');
+ elapsed+=dt;
+ const t=Math.min(1,elapsed/22);
+ const reveal=T.MathUtils.smoothstep(t,.12,.52);
+ const approach=T.MathUtils.smootherstep(t,.51,1);
+ cam.far=270;
+ cam.updateProjectionMatrix();
+ cam.position.set(136-23*reveal-68*approach,42-14*reveal-13.8*approach,104-56*reveal-46.15*approach);
+ cam.lookAt(3+32*approach,12+1.1*approach,2);
  waterLight();
- // A distant silhouette appears through the water before the close approach.
- scene.fog.density*=1-.67*Math.sin(Math.PI*glide);
- const stage=t<.21?0:t<.56?1:t<.77?2:3;
- const lines=['沿绳下潜。收到。','海水清透，四周静得令人屏息。','思绪放空了片刻。再凝神时，绳端已近。','林溯，看见船舷了吗？我在甲板等你回话。'];
- const radio=stage===0||stage===3,line=lines[stage];
- if($('line').textContent!==line){$('line').textContent=line;}
- $('channel').textContent=(radio?'防水对讲机 · '+(stage===0?'林溯':'老周')+'　／　':'')+(27.8*e).toFixed(1)+' m';
- if(t>=1)surfaceReveal()
+ scene.fog.density=.12*(1-reveal)+.011*reveal+.021*approach;
+ sun.intensity+=.6*reveal*(1-.58*approach);
+ ambient.intensity+=.38*reveal*(1-.78*approach);
+ const cue=elapsed<3?0:elapsed<6?1:elapsed<9?2:elapsed<19.35?3:4;
+ const lines=['林溯【你】：沿绳下潜。','海水清透，四周静得令人屏息。','思绪放空了片刻。再凝神时，绳端已近。','','老周：林溯，看到船舷了吗？'];
+ if(lines[cue]!==$('line').dataset.descent){
+  $('line').dataset.descent=lines[cue];sceneCopy(lines[cue]);
+  const clip=cue===4?'zhou-03':cue===0&&linVoicePack==='a'?'lin-a-descent':null;
+  playSceneVoice(clip);
+ }
+ if(t>=1){delete $('line').dataset.descent;surfaceReveal()}
 }
 $('close').onclick=()=>sheet.close();
 function restoreCover(){
+ playSceneVoice();
+ diveWater.pause();diveWater.currentTime=0;
+ storyMusic.pause();storyMusic.currentTime=0;
  playing=false;
  finished=false;
  showTutorial(-1);
  $('cover').hidden=false;
  $('instruments').hidden=true;
  document.body.classList.remove('play');
- if($('homeBgm').paused)playHomeMusic();
+ playHomeMusic();
 }
 function finish(){
  if(caseClosing)return;
- if(air<=0){forcedAscent();return}
+ if(air<=ASCENT_RESERVE_BAR){forcedAscent();return}
  ascentOutcome='voluntary';
  playing=false;
  showTutorial(-1);
@@ -257,8 +349,7 @@ function inspect(){
  syncClueCount();
  showTutorial(-1);
  keys.clear();stick.x=stick.y=moveY=0;
- spendAir(9);
- playMemory(focus);
+ if(spendAir(9))playMemory(focus);
 }
 $('inspect').onclick=inspect;
 $('lamp').onclick=()=>{
@@ -294,11 +385,16 @@ const clueGlows=glowGroups.flatMap((names,index)=>ship.root.children.filter(item
  scene.add(glow);
  return {glow,index,point:new T.Vector3().setFromMatrixPosition(item.matrixWorld)};
 }));
+const recordedGlowMaterial=clueGlowMaterial.clone();
+recordedGlowMaterial.color.setHex(0x72eed8);
 function highlightClues(){
+ recordedGlowMaterial.opacity=.22+Math.sin(waterClock.value*2.2)*.105;
  clueGlowMaterial.opacity=mode==='child'?.53:.32;
  for(const {glow,index,point} of clueGlows){
   offset.copy(point).sub(cam.position);
-  glow.visible=mode!=='intense'&&lamp.visible&&!logged.has(index)&&offset.lengthSq()<81&&offset.normalize().dot(direction)>.83;
+  const recorded=logged.has(index)&&offset.lengthSq()<110;
+  glow.material=recorded?recordedGlowMaterial:clueGlowMaterial;
+  glow.visible=recorded||mode!=='intense'&&lamp.visible&&!logged.has(index)&&offset.lengthSq()<81&&offset.normalize().dot(direction)>.83;
  }
 }
 function move(axis,amount){if(!amount)return;test.copy(cam.position);test[axis]+=amount;if(Math.abs(test.x)>850||Math.abs(test.z)>850||test.y>41)return;test.y=Math.max(test.y,bedHeight(test.x,test.z)+eyeClearance);if(boxes.some(b=>b.distanceToPoint(test)<.28)||cargoBounds.some(b=>b.distanceToPoint(test)<.22))return;cam.position.copy(test)}
@@ -351,4 +447,5 @@ function update(dt){
  else if(effort>.08)spendAir(dt*(effort>1.2?.32:.16));
  $('depth').textContent=(42-cam.position.y).toFixed(1);$('air').textContent=Math.ceil(air);checkReserve();
 }
-let previous=performance.now();function frame(now){const frameDelta=(now-previous)/1000,dt=Math.min(.05,frameDelta);previous=now;if(gameTimedUiPaused){requestAnimationFrame(frame);return}if(chapter===3)descent(Math.max(0,frameDelta));else if(playing&&!sheet.open&&!memory.open)update(dt);dust.position.y=Math.sin(now*.00015)*.3;if(playing||chapter===3)renderer.render(scene,cam);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+const matchMediaReduced=matchMedia('(prefers-reduced-motion: reduce)');
+let previous=performance.now();function frame(now){const frameDelta=(now-previous)/1000,dt=Math.min(.05,frameDelta);previous=now;if(!gameTimedUiPaused&&!matchMediaReduced.matches)waterClock.value+=dt;if(gameTimedUiPaused){requestAnimationFrame(frame);return}if(chapter===3)descent(Math.max(0,frameDelta));else if(playing&&!sheet.open&&!memory.open)update(dt);dust.position.y=Math.sin(now*.00015)*.3;if(playing||chapter===3)renderer.render(scene,cam);requestAnimationFrame(frame)}requestAnimationFrame(frame);

@@ -3,7 +3,7 @@ let mode='standard',ascentPlayed=false,caseClosing=false,crisisTimer=0,ascentTim
 let ascentOutcome='',settlementPlayed=false;
 const settlement=$('settlement');
 const notes=new Map();
-const reserveWarnings=new Set();
+const ASCENT_RESERVE_BAR=50;
 const actions=[
  ['举起火照','辨认芒口','跟着瓷箱上船'],['查看隔舱','校准水浮针','查看季风航程'],['翻译货单','区分抽解与博买','核对账册'],['辨认铺号','比较砝码','记录款识'],['接过钥匙','复核数货','查看舱门'],['读取石刻','对读公凭与《诸蕃志》','记录罗盘方向']
 ];
@@ -11,30 +11,35 @@ const children=[
  ['看看没有釉的碗口。','碗倒扣着烧，碗口和支座挨在一起。','工人把烧好的碗一箱箱搬上船。'],['隔板把船分成许多格。','火长白天看太阳，夜里看星。','云挡住星星时，他取出了指南针。'],['十袋香料摆在秤边。','其中一袋交税，另外一袋由官家出钱购买。','香料离开码头，有的进了香炉。'],['金片上有小小的店名。','看，秤的两边一样高了。','砝码帮助不同地方的人做买卖。'],['用钥匙打开货舱。','九百九十七、九百九十八、九百九十九……','同伴端来馄饨。数过的货还要核一遍。'],['摸摸石刻的拓片。','石头记着祈风的年份。','这些字没有告诉我们是哪一条船。']
 ];
 const crises=[
- ['匣钵开始倾斜','扶稳匣钵','抢记箱数'],['云层遮住星位','先稳住针盘','追看星位'],['香料从跳板上倾落','重核抽解数','护住货单'],['客人质疑金叶成色','用试金石查验','先核店铺款识'],['值夜时舱门渗水','先堵住门缝','去找钥匙'],['雾气浸湿拓纸','按住纸角拓字','先抄下年份']
+ ['匣钵开始倾斜','扶稳匣钵','抢记箱数'],['云层遮住星位','先稳住针盘','追看星位'],['香料从跳板上倾落','清点用来缴税的香料','护住货单'],['客人质疑金叶成色','用试金石查验','先核店铺款识'],['值夜时舱门渗水','先堵住门缝','去找钥匙'],['雾气浸湿拓纸','按住纸角拓字','先抄下年份']
 ];
 const traceNames=[
  ['火照试片','五窑口与外销器形','船舱装载'],['隔舱与船型','星、日与指南针','季风与返航'],['码头抽解','香料用途','香料税与博买'],['临安金铺款识','天秤与砝码','货币与信用'],['钥匙交接','数货与馄饨','未复核的交班（情境演绎）'],['祈风石刻','公凭与贸易文献','船艏朝向']
 ];
-function resetCampaign(){ascentPlayed=false;ascentOutcome='';settlementPlayed=false;notes.clear();reserveWarnings.clear();caseClosing=false;clearGameTimeout(crisisTimer);clearGameTimeout(ascentTimer)}
-function spendAir(cost){air=Math.max(0,air-cost*(mode==='child'?.5:1))}
+function resetCampaign(){ascentPlayed=false;ascentOutcome='';settlementPlayed=false;notes.clear();caseClosing=false;clearGameTimeout(crisisTimer);clearGameTimeout(ascentTimer)}
+function spendAir(cost){
+ if(caseClosing)return false;
+ air=Math.max(ASCENT_RESERVE_BAR,air-cost*(mode==='child'?.5:1));
+ if(air<=ASCENT_RESERVE_BAR){forcedAscent();return false}
+ return true;
+}
 function caseNote(i){const observations=(notes.get(i)||[]).join('、');return [cards[i].name,cards[i].text,observations&&'补充记录：'+observations,cards[i].limit].filter(Boolean).join('　')}
 function addNote(i,text){const list=notes.get(i)||[];if(!list.includes(text))list.push(text);notes.set(i,list)}
 function checkReserve(){
- if(caseClosing||memory.open||sheet.open)return;
- if(air<=0){forcedAscent();return}
- for(const level of [120,60,30])if(air<=level&&!reserveWarnings.has(level)){
-  reserveWarnings.add(level);panel('潜水电脑　／　气量警示','余压 '+level+' bar',['余压已低于 '+level+' bar。移动与观察都会继续耗气，请决定是否返航。'],[['现在上浮',finish],['继续调查',()=>sheet.close()]]);return
- }
+ if(!caseClosing&&air<=ASCENT_RESERVE_BAR)forcedAscent();
 }
 function forcedAscent(){
- if(!caseClosing)playSettlement('depleted');
+ if(!caseClosing)playSettlement('reserve');
 }
 function playSettlement(outcome){
  if(settlement.open)return;
  const startingFromCover=!$('cover').hidden;
  if(startingFromCover){resetCampaign();logged.clear();air=START_PRESSURE_BAR}
- clearGameTimeout(openingTimer);
+ if(outcome==='shortcut'){
+  cards.forEach((_,index)=>logged.add(index));
+  for(const {group,name} of finds)addNote(group,name);
+  syncClueCount();
+ }
  clearGameTimeout(crisisTimer);
  clearGameTimeout(ascentTimer);
  chapter=-1;
@@ -43,10 +48,11 @@ function playSettlement(outcome){
  showTutorial(-1);
  caseClosing=true;
  finished=false;
- if(outcome==='depleted')air=0;
+ if(outcome==='reserve'||outcome==='shortcut')air=ASCENT_RESERVE_BAR;
  $('air').textContent=Math.ceil(air);
  $('start').disabled=false;
  $('zhouVoice').pause();
+ diveWater.pause();diveWater.currentTime=0;
  $('homeBgm').pause();
  document.body.classList.remove('blackcut','descending');
  $('opening').hidden=true;
@@ -226,14 +232,16 @@ exhibitViewer.addEventListener('keydown',event=>{
  moveMuseumExhibit(event.key==='ArrowLeft'?-1:1);
 });
 function showAscentSettlement(){
- const depleted=ascentOutcome==='depleted';
+ const alert=ascentOutcome==='reserve'||ascentOutcome==='shortcut';
  settlementPlayed=true;
  settlement.dataset.ascent=ascentOutcome;
- const label=depleted?'紧急上浮':ascentOutcome==='shortcut'?'演示通关':'安全上浮';
+ const label=alert?'强制上浮':'安全上浮';
  settlement.querySelector('.settlement-kicker').textContent=label+' · 南海Ⅰ号';
  settlement.querySelector('.settlement-pressure strong').textContent=Math.ceil(air);
- settlement.querySelector('.settlement-pressure span').textContent=depleted?'瓶压归零':'返航瓶压';
+ settlement.querySelector('.settlement-pressure span').textContent=alert?'最低安全气体余量':'返航瓶压';
  $('settlement-title').textContent='调查归档';
+ $('settlement-achievement').hidden=logged.size!==cards.length;
+ const exhibits=investigatedExhibits();
  settlementClues.replaceChildren(...clueTypes.map(([name,shape],index)=>{
   const item=document.createElement('li');
   const found=logged.has(index);
@@ -244,21 +252,35 @@ function showAscentSettlement(){
   icon.className='clue-silhouette';
   icon.dataset.shape=shape;
   icon.setAttribute('aria-hidden','true');
+  const art=document.createElement('span');
+  art.className='settlement-clue-art';
+  art.append(icon);
+  const exhibit=exhibits.find(item=>item.group===index);
+  if(exhibit){
+   const photo=document.createElement('img');
+   photo.alt='';
+   photo.src=exhibitImageUrl(exhibit);
+   art.append(photo);
+   art.classList.add('has-exhibit');
+  }
   const label=document.createElement('span');
   label.textContent=name;
-  item.append(icon,label);
+  item.append(art,label);
   return item;
  }));
  $('settlement-evidence').textContent='已记录 '+logged.size+' / '+cards.length+' 类线索';
  if(sheet.open)sheet.close();
+ $('ascent-alert').hidden=!alert;
  settlement.showModal();
+ const voice=$('ascent-voice');
+ if(alert){armAlarm();chirp();voice.currentTime=0;voice.play().catch(()=>{})}
  $('settlement-title').focus();
- const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:4400;
- ascentTimer=setGameTimeout(finishSettlement,duration);
+ ascentTimer=setGameTimeout(finishSettlement,6500);
 }
 function finishSettlement(){
  if(!settlement.open)return;
  clearGameTimeout(ascentTimer);
+ $('ascent-voice').pause();
  settlement.close();
  ascentPlayed=true;
  openBoard();
@@ -373,13 +395,36 @@ function openBoard(){
  }
  const entries=cards.map((c,i)=>logged.has(i)?caseNote(i):c.name+'　·　此次未调查（未取得观察记录）');
  const options=mode==='child'?[0,1,2,4]:[0,1,2,3,4,5];
- const reason=ascentOutcome==='depleted'?'气量耗尽 · 紧急上浮':ascentOutcome==='shortcut'?'演示通关':'主动上浮';
+ const reason=ascentOutcome==='reserve'?'50 bar · 强制上浮':ascentOutcome==='shortcut'?'演示通关':'主动上浮';
  panel('博物馆　／　调查手记','沉船为什么沉没？',[
   reason+'，本局记录 '+logged.size+' / '+cards.length+' 类线索。',
-  '请选择一种可能的解释，或选择「保持未知」，再看看现有证据能支持什么。'
+  '在底下看了这么多文物留下的线索，你对南海1号沉没的原因有推测了吗？'
  ],[['查看线索详情',()=>panel('博物馆　／　线索详情','已记录与未记录',entries,[['返回判断',openBoard]])],...options.map(i=>[screenplay.ends[i].title,()=>readEnding(i)])]);
  sheet.dataset.view='museum';
+ playMusicForScreen();
+ const content=$('body');
+ const detail=content.querySelector('button');
+ const summary=document.createElement('div');
+ summary.className='museum-summary';
+ content.prepend(summary);summary.append(content.querySelector('p'),detail);
+ const decisions=document.createElement('div');
+ decisions.className='museum-decisions';
+ for(const button of [...content.querySelectorAll(':scope > button')])decisions.append(button);
+ content.append(decisions);
  mountClueReader();
+ const entry=document.createElement('button');
+ entry.type='button';
+ entry.className='protection-link';
+ entry.textContent='走进保护现场 →';
+ entry.onclick=()=>epilogue(0);
+ content.append(entry);
+ if(!protectionImages.length){
+  for(let i=0;i<screenplay.epilogue.length;i++){
+   const picture=new Image();
+   picture.src='media/protection-'+(i+1)+'.webp';
+   protectionImages.push(picture);
+  }
+ }
 }
 function readEnding(i){
  const ending=screenplay.ends[i];
@@ -388,16 +433,35 @@ function readEnding(i){
  const enough=logged.size>=config.minimum;
  const returned=mode!=='intense'||ascentOutcome==='voluntary';
  const result=ascentOutcome==='shortcut'?'演示结案':enough&&returned?'任务达成':'已完成结案，本局任务条件未全部满足';
- const choices=[['回到线索板',openBoard],['走进保护现场',()=>epilogue(0)]];
- if(projectRun)choices.unshift(['继续项目展示 →',resumeProject]);
- panel('展厅　／　结案讨论',ending.title,[result+' · '+config.label,...(mode==='child'?[short[i]]:ending.lines)],choices);
+ panel('展厅　／　结案讨论',ending.title,[result+' · '+config.label,...(mode==='child'?[short[i]]:ending.lines)],[['回到线索板',openBoard]]);
 }
+const protectionImages=[];
 function epilogue(step){
- const sequence=mode==='child'?[0,1,4]:[0,1,2,3,4,5];
- if(step<sequence.length){const scene=screenplay.epilogue[sequence[step]];sheet.dataset.view='museum';panel('馆藏纪事　／　'+(step+1)+' · '+sequence.length,scene.place,scene.lines,[['继续',()=>epilogue(step+1)]]);return}
+ const scene=screenplay.epilogue[step];
+ if(scene){
+  sheet.dataset.view='protection';
+  panel('',scene.place,scene.lines,[]);
+  const art=protectionImages[step];
+  art.className='protection-art';
+  art.alt='';
+  art.dataset.scene=step+1;
+  const next=document.createElement('button');
+  next.type='button';
+  next.className='protection-next';
+  next.setAttribute('aria-label',step+1<screenplay.epilogue.length?'下一幕':'查看尾声');
+  next.textContent='→';
+  next.onclick=()=>epilogue(step+1);
+  const caption=document.createElement('span');
+  caption.className='protection-caption';
+  caption.textContent=step===3?'报纸画面为示意':step===5?'纪录片配图':'画面示意';
+  $('body').append(art,caption,next);
+  next.focus({preventScroll:true});
+  return;
+ }
+ sheet.dataset.view='museum';
  const choices=[['结束本次调查',returnToCover],['重看线索板',openBoard]];
- if(projectRun)choices.unshift(['继续项目展示 →',resumeProject]);
- panel('调查结束','沉没之前，是一个活过的世界。',[...screenplay.closing.slice(1).map(s=>s.replace('这些都是真的——因为它们留下了证据。','器物与文献提供历史依据，具体人物和对白属于情境演绎。'))],choices)
+ panel('调查结束','沉没之前，是一个活过的世界。',[...screenplay.closing.slice(1).map(s=>s.replace('这些都是真的——因为它们留下了证据。','器物与文献提供历史依据，具体人物和对白属于情境演绎。'))],choices);
+ $('body').querySelector('button').focus({preventScroll:true});
 }
 sheet.addEventListener('cancel',e=>{if(caseClosing)e.preventDefault()});
 sheet.addEventListener('close',()=>{if(!sheet.open)delete sheet.dataset.view});

@@ -16,46 +16,38 @@ const diveModes = {
  }
 };
 
-function selectMode(selected){
- const config=diveModes[selected];
- dialog('体验模式','选择你的调查方式',[],'返回封面');
+const voicePreview=new Audio();
+voicePreview.preload='none';
+const voiceOptions=$('mode-voice').querySelectorAll('button');
+for(const button of voiceOptions){
+ button.onclick=()=>{
+  linVoicePack=button.dataset.voicePack;
+  for(const option of voiceOptions)option.setAttribute('aria-pressed',String(option===button));
+  voicePreview.src='media/voice/lin-'+linVoicePack+'-preview.m4a';
+  voicePreview.play().catch(()=>{});
+ };
+}
+sheet.addEventListener('close',()=>voicePreview.pause());
+
+function selectMode(){
+ sheet.prepend($('predive-backdrop'));
+ dialog('','选择你的调查方式',[],'返回');
  sheet.dataset.view='mode';
+ $('close').hidden=true;
  const options=document.createElement('div');
  options.className='mode-options';
- for(const [id,option] of Object.entries(diveModes)){
+ for(const [id,label,ages] of [['child','儿童','6–12 岁'],['standard','青少年','12–18 岁'],['intense','成年','18 岁以上']]){
   const button=document.createElement('button');
   button.type='button';
-  button.textContent=option.label;
-  button.setAttribute('aria-pressed',String(selected===id));
-  button.onclick=()=>selectMode(id);
+  const name=document.createElement('strong'),age=document.createElement('span');
+  name.textContent=label;age.textContent=ages;button.append(name,age);
+  button.onclick=()=>{voicePreview.pause();mode=id;projectRun=false;sheet.close();beginOpening()};
   options.append(button);
  }
- const details=document.createElement('div');
- details.className='mode-description';
- details.setAttribute('aria-live','polite');
- if(config){
-  const difficulty=document.createElement('p');
-  difficulty.textContent=config.audience+' · '+config.aid;
-  const objective=document.createElement('p');
-  objective.textContent='任务条件　'+config.objective;
-  const confirm=document.createElement('button');
-  confirm.id='confirm-mode';
-  confirm.textContent='确认模式并开始 →';
-  confirm.onclick=()=>{
-   mode=selected;
-   projectRun=false;
-   sheet.close();
-   beginOpening();
-  };
-  details.append(difficulty,objective,confirm);
- }else{
-  details.textContent='点选一种模式，查看操作提示与任务条件。';
- }
- $('body').append(options,details);
- sheet.scrollTop=0;
- (options.querySelector('[aria-pressed="true"]')||options.firstChild).focus({preventScroll:true});
+ $('body').append(options);
+ $('mode-voice').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
 }
-$('start').onclick=()=>selectMode();
+$('start').onclick=selectMode;
 
 const clueTypes=[
  ['瓷器','bowl'],['航海技术','plank'],['香料','jar'],
