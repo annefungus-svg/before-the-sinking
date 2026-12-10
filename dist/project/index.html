@@ -9,7 +9,21 @@
 <script defer src="../dive/three.min.js"></script><script defer src="../dive/ship.js"></script><script defer src="site.js"></script><script defer src="water.js"></script>
 <style>
 .document-prose > .digital-background-examples{grid-column:2;grid-row:auto;max-width:none;margin-top:.4rem;gap:clamp(12px,2vw,24px)}
-.document-prose > .digital-background-examples h4{font-size:clamp(18px,1.55vw,23px)}
+/* Match the shared song-examples h4 typography at all breakpoints. */
+.document-prose > .museum-practices{grid-column:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--group-gap) var(--gutter);min-width:0}
+.museum-practices article{min-width:0}
+.museum-practices figure{overflow:hidden;border-radius:12px}
+.museum-practices small{display:block;color:var(--gold,#d4bc8c);margin-top:.5em}
+.document-prose > .practice-analysis,.document-prose > .value-response{grid-column:2;min-width:0;display:grid;gap:var(--text-gap)}
+.practice-analysis article,.value-response article{border-top:1px solid rgba(190,220,225,.22);padding-top:.85em}
+.practice-analysis h4,.value-response h4{font:650 clamp(22px,2vw,29px)/1.3 var(--serif);margin:0 0 .4em;color:var(--ink)}
+.practice-analysis p,.value-response p{margin:0;color:var(--soft)}
+.practice-analysis .analysis-kicker,.value-response .analysis-kicker{color:var(--gold,#d4bc8c);font-weight:650}
+.practice-sources{font-size:.8em}
+#xr .xr-views h4{font:650 clamp(22px,2vw,29px)/1.3 var(--serif);margin:1em 0 .3em;color:var(--ink)}
+#xr .xr-views .xr-note{color:var(--gold,#d4bc8c)}
+@media(max-width:850px){.document-prose > .museum-practices{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){.document-prose > :is(.museum-practices,.practice-analysis,.value-response){grid-column:1}}
 @media(max-width:650px){.document-prose > .digital-background-examples{grid-column:1}}
 </style>
 </head>
@@ -84,7 +98,22 @@
    </div>
   </div>
   <div class="document-prose"><h3>南海Ⅰ号展陈与研学基础</h3><p>南海Ⅰ号是我国发现的南宋木质沉船，出水文物超过 <strong class="feedback-stat">18 万件（套）</strong>，涵盖陶瓷、铜铁器、金银器及钱币等。<a class="citation" href="https://www.gdwsw.gov.cn/wsxsj/content/post_32298.html" target="_blank" rel="noreferrer">南海Ⅰ号资料</a></p><p>广东海上丝绸之路博物馆 2024 年接待约 <strong class="feedback-stat">98 万人次</strong>，并开展 <strong class="feedback-stat">124 场</strong>馆内科普活动，已形成公众传播和教育基础。<a class="citation" href="https://www.msrmuseum.com/upfiles/file/%E5%B9%BF%E4%B8%9C%E6%B5%B7%E4%B8%8A%E4%B8%9D%E7%BB%B8%E4%B9%8B%E8%B7%AF%E5%8D%9A%E7%89%A9%E9%A6%862024%E5%B9%B4%E5%BA%A6%E7%A7%91%E6%99%AE%E7%BB%A9%E6%95%88%E8%87%AA%E8%AF%84%E6%8A%A5%E5%91%8A.pdf" target="_blank" rel="noreferrer">馆方 2024 年度报告</a></p></div>
-  <div class="document-prose"><h3>从文物信息到历史关系</h3><p>南海Ⅰ号的既有陈列和研学活动为公众理解发现、发掘、打捞和海上贸易奠定了基础。项目在此基础上进一步提出一个具体问题，即如何由单件出水文物理解生产、贸易、航海技术、船上生活和信仰之间的关系。拟通过触发文物、进入历史场景、搜集线索和综合判断，形成能够补充现有展览与教育活动的数字化体验。</p><p>例如，芒口青白瓷碗的口沿露胎可作为观察起点。观众可以由此追问烧造工艺、货物如何装船，以及陶瓷如何进入海外市场。</p></div>
+  <div class="document-prose" id="museum-practices"><h3>广东海上丝绸之路博物馆现有活化实践</h3><p>围绕南海Ⅰ号，广东海上丝绸之路博物馆已形成实物展陈、数字体验、线上展览与研学教育相结合的文化活化体系，逐步实现从文物保护与展示向多元化文化体验的拓展。</p><div class="museum-practices song-examples"><article><figure><img src="assets/feedback-exhibitions.webp" alt="基本陈列《海丝船说》" loading="lazy" referrerpolicy="no-referrer"></figure><h4>基本陈列《海丝船说》</h4><p>通过九大展览主题、超过4000件展品，系统呈现沉船打捞、海丝贸易、外销瓷器、水下考古与文物保护等内容。</p><small>真实文物 · 宏观历史阐释</small></article>
+<article><figure><img src="https://p1.itc.cn/q_70/images03/20210929/bb5b5747eff746d9ad49da0b7e5ab1fd.png" alt="AR互动航海墙" loading="lazy" referrerpolicy="no-referrer"></figure><h4>AR互动航海墙</h4><p>通过触碰港口与航线节点，了解不同时期的海上丝绸之路及其政治、经济和社会背景。</p><small>贸易网络 · 地理空间认知</small></article>
+<article><figure><img src="https://p3.itc.cn/q_70/images03/20210929/728acbc15d9b4adca6407db2eb9cc0e9.png" alt="三维文物展示「数字多宝阁」" loading="lazy" referrerpolicy="no-referrer"></figure><h4>三维文物展示「数字多宝阁」</h4><p>借助三维重建技术呈现出水文物，使观众能够观察器物形态、细部特征及其背后的历史信息。</p><small>数字复原 · 器物认知</small></article>
+<article><figure><img src="https://p8.itc.cn/q_70/images03/20210929/32fbf88bcf56468c9c4f96598ef0c5bd.png" alt="《丝路船奇》VR体验" loading="lazy" referrerpolicy="no-referrer"></figure><h4>《丝路船奇》VR体验</h4><p>再现古代泉州港口、商船出航、船员生活、海上风浪与沉船等历史情境，使观众沉浸于古代航海历程。</p><small>历史场景复原 · 航海沉浸</small></article>
+<article><figure><img src="https://p6.itc.cn/q_70/images03/20210929/2d27092ec5d44806880cd9197e43668e.png" alt="海底世界VR体验" loading="lazy" referrerpolicy="no-referrer"></figure><h4>海底世界VR体验</h4><p>利用虚拟深海场景、手柄照明与动作反馈，使观众自主探索海底环境和海洋生物。</p><small>海洋空间 · 感官互动</small></article>
+<article><figure><img src="assets/feedback-study.webp" alt="线上展览与研学教育" loading="lazy" referrerpolicy="no-referrer"></figure><h4>线上展览与研学教育</h4><p>通过线上展览扩大文化资源的可达性，并将航海地理、水下考古和文物保护融入专题教育及实践活动。</p><small>远程传播 · 教育实践</small></article>
+</div><p class="practice-sources">资料及图片：<a class="citation" href="https://www.msrmuseum.com/News/Detailed/1439" target="_blank" rel="noreferrer">馆方基本陈列介绍</a> · <a class="citation" href="https://www.sohu.com/a/492894984_121107011" target="_blank" rel="noreferrer">数字展项介绍与图片来源</a> · <a class="citation" href="https://ep.ycwb.com/epaper/ycwb/h5/html5/2023-05/17/content_7_573511.htm" target="_blank" rel="noreferrer">数字化实践报道</a>。以上为馆方已开展的实践，具体开放状态以馆方公告为准。</p></div><div class="document-prose"><h3>现有实践的侧重与进一步拓展空间</h3><p>现有展陈与数字体验已拓展文物的可见性、历史场景的再现与观众的参与方式，但在历史文化的深层阐释、叙事参与及持续性体验方面，仍存在进一步深化的空间。</p><div class="practice-analysis"><article><p class="analysis-kicker">01 · 文化内容</p><h4>从宏观历史到微观社会</h4><p>现有实践较为系统地呈现海上丝绸之路的发展、商船航行、出水文物及考古成果，但普通商人、船员、工匠等历史主体的生活经历、社会关系与情感世界仍有进一步阐释的空间。</p></article>
+<article><p class="analysis-kicker">02 · 叙事组织</p><h4>从场景再现到故事建构</h4><p>现有VR已实现港口、航海、沉船等历史情境的再现，数字展陈也能够呈现单件文物的历史信息。如何以文物为叙事媒介，将不同时空中的历史事件、人物经历与考古发现组织为连贯的故事，仍值得探索。</p></article>
+<article><p class="analysis-kicker">03 · 参与体验</p><h4>从感官互动到叙事参与</h4><p>现有数字项目已具备体感交互、自主浏览与空间探索等功能，但在公开介绍中，较少体现玩家基于任务目标作出选择、承担决策后果，并通过自主行动推动叙事进程的体验机制。</p></article>
+<article><p class="analysis-kicker">04 · 教育方式</p><h4>从知识获取到证据探究</h4><p>现有展陈与研学活动已提供丰富的海丝文化和考古知识。还可进一步模拟历史研究与考古解释的过程，使参与者主动提出问题、观察证据、形成假设，并认识历史解释的多样性与不确定性。</p></article>
+<article><p class="analysis-kicker">05 · 传播与应用</p><h4>从单次体验到持续性参与</h4><p>线上展览已突破部分实体展陈的空间限制，馆内数字项目也丰富了现场体验。进一步拓展的方向是形成无需专用头显、可重复体验、可分龄适配的完整叙事产品，使文化参与进入家庭、学校及日常休闲场景。</p></article></div><p>文化遗产活化不仅需要解决历史如何被看见、被再现的问题，也需要进一步探索历史如何被理解、被感受、被参与和被主动解释。</p></div><div class="document-prose"><h3>从数字化展示到游戏化叙事</h3><p>基于上述活化基础与拓展空间，《沉没之前》不以重复复原航海或海底场景为目标，而是以南海Ⅰ号出水文物为叙事媒介，以角色代入、自主探索、历史回闪与证据推理为体验机制，将历史知识、人物故事、情感体验和考古认知融入完整的游戏过程，探索文化遗产由数字化展示向游戏化叙事转化的新路径。</p></div>
+  <div class="document-prose" id="project-value"><h3>本项目的差异化价值</h3><div class="value-response"><article><p class="analysis-kicker">01 · 文化内容</p><h4>内容深化</h4><p>以六类独立器物线索呈现生产、贸易、技术、生活与信仰，融入普通航海者的情感经验。</p></article>
+<article><p class="analysis-kicker">02 · 叙事组织</p><h4>叙事创新</h4><p>以文物触发历史回闪，构建现代考古与南宋历史交替的双时空叙事。</p></article>
+<article><p class="analysis-kicker">03 · 参与体验</p><h4>体验深化</h4><p>通过角色代入、有限气量、自主探索及线索解锁，使玩家参与叙事进程。</p></article>
+<article><p class="analysis-kicker">04 · 教育方式</p><h4>探究式学习</h4><p>通过调查手记、证据收集与开放式结案，引导玩家自主形成历史解释。</p></article>
+<article><p class="analysis-kicker">05 · 传播应用</p><h4>传播拓展</h4><p>以低门槛网页游戏和三档体验设计拓展家庭、校园、研学及青年休闲场景。</p></article></div><p>从观看历史、感受历史，到主动探索历史、理解历史与解释历史。本项目并非替代现有展陈，而是通过游戏化叙事补充文化阐释、参与体验与传播应用。</p></div>
  </section>
  <section id="audience" class="chapter chapter-wide">
   <p class="eyebrow">目标受众与需求分析</p><h2>三类受众与分层体验</h2>
@@ -152,7 +181,7 @@
   <h2>营销定位与总体思路</h2>
   <div class="document-prose marketing-position"><h3>传播目标</h3><p>以南海Ⅰ号的考古背景建立公众认知，以线上游戏吸引不同年龄层参与，并通过展品核验把线上探索转化为到馆参观的动机。馆际联动、跨界合作、文创与主题体验承担后续传播和运营。</p></div>
   <ol class="campaign-path" aria-label="营销推进顺序">
-   <li><a href="#marketing">内容预热与线上传播</a></li><li><a href="#museum-partners">馆际联动与线下核验</a></li><li><a href="#crossovers">跨界联名与场景拓展</a></li><li><a href="#merch">文创衍生与主题餐饮</a></li><li><a href="#xr">VR / MR 体验升级</a></li>
+   <li><a href="#marketing">内容预热与线上传播</a></li><li><a href="#museum-partners">馆际联动与线下核验</a></li><li><a href="#crossovers">跨界联名与场景拓展</a></li><li><a href="#merch">文创衍生与主题餐饮</a></li><li><a href="#xr">沉浸式叙事体验延展</a></li>
   </ol>
   <p class="eyebrow stage-label">营销方案·第一阶段</p><h2>内容预热与线上传播</h2>
   <div class="campaign-examples">
@@ -237,16 +266,17 @@
   </section>
  </section>
  <section id="xr" class="chapter chapter-wide">
-  <div class="xr-heading"><div><p class="eyebrow">营销方案·第五阶段</p><h2>VR 与 MR 体验规划</h2><p class="lead">先用网页验证玩法。后续 VR 优先制作沉船调查片段，MR 则在获许可的展厅围绕真实展柜叠加内容。</p></div><img src="assets/vr.webp" width="950" height="660" loading="lazy" alt="金纸剪影风格的混合现实头显"></div>
+  <div class="xr-heading"><div><p class="eyebrow">营销方案·第五阶段</p><h2>沉浸式叙事体验延展</h2><p class="lead">以网页游戏为内容原型与用户测试基础，围绕既有VR展项尚可进一步拓展的证据调查、角色协作与文物情境阐释，逐步开发VR与MR深度体验产品，形成具有不同参与层次的数字叙事体系。</p></div><img src="assets/vr.webp" width="950" height="660" loading="lazy" alt="金纸剪影风格的混合现实头显"></div>
   <div class="xr-views">
-   <figure><img src="assets/game-dive.webp" width="1000" height="660" loading="lazy" alt="游戏实机中的水下考古调查画面，作为 VR 方案参考"><figcaption><h3>VR《最后一潜》</h3><p>优先还原开场下潜场景，模拟水下考古挖掘的视听环境、调动多感官体验和具身参与。考虑多人多角色联动探索，多人结伴进入游戏中、扮演不同角色身份、增加互动性。</p></figcaption></figure>
-   <figure><img src="assets/mr-inclusive.webp" width="1000" height="660" loading="lazy" alt="第三人称概念示意，一名女孩在女性讲解员陪同下体验混合现实"><figcaption><h3>MR 展厅层叠</h3><p>与博物馆展陈环境和技术条件结合，让文物动起来，重点展示历史场景和文物细节，鼓励自主探索。</p></figcaption></figure>
+   <figure><img src="assets/game-dive.webp" width="1000" height="660" loading="lazy" alt="现有网页游戏水下调查实机，作为VR方案参考"><figcaption><p class="xr-note">实机参考 · 拟开发水下考古任务</p><h3>VR《最后一潜》</h3><p>从航海场景再现到具身化考古调查。</p><h4>体验设计</h4><p>以水下沉船遗址为核心场景，将网页游戏中的气量限制、器物观察、线索搜集与证据推理转化为具身交互任务。通过头部转动、手柄操作、空间音效与环境反馈强化潜水调查的临场感。</p><h4>多人协作探索</h4><p>后续设置潜水调查员、测绘记录员、岸上研究员等差异化角色，分别承担遗址搜索、位置记录与资料分析任务，通过信息共享和协作讨论完成调查。</p><h4>产品转化</h4><p>优先开发短时、单人、单任务体验原型，验证设备兼容性、操作舒适度与任务完成情况，逐步拓展预约制多人体验及研学团队活动。</p></figcaption></figure>
+   <figure><img src="assets/mr-inclusive.webp" width="1000" height="660" loading="lazy" alt="混合现实展厅体验概念示意"><figcaption><p class="xr-note">概念示意 · 真实文物与历史情境叠加</p><h3>MR 展厅层叠</h3><p>从文物形态展示到历史情境的空间化阐释。</p><h4>体验设计</h4><p>以真实展品为叙事锚点，在展厅空间中叠加文物原貌、工艺过程、历史人物与使用情境，使观众在观察真实文物的同时，理解其在南宋社会中的具体意义。</p><h4>独立器物叙事</h4><p>例如，以青白瓷碗为独立叙事对象，在真实器物周围呈现南宋窑场制作、烧造工艺与装船远销过程。不同展品分别对应各自的历史故事与探索任务。</p><h4>产品转化</h4><p>优先选取1—2件代表性文物，利用手机AR实现轻量化的历史情境叠加；在获得馆方许可并验证体验效果后，逐步探索空间定位与MR头显应用。</p></figcaption></figure>
   </div>
   <div class="document-prose"><h3>分阶段敲定体验形态</h3><div class="reading-list">
-   <p><strong>近期</strong>完成三档网页体验测试与内容验证。</p>
-   <p><strong>中期</strong>优先制作一段 VR 下潜与器物触碰回闪体验，再评估多人语音等交互。</p>
-   <p><strong>远期</strong>在获得场馆许可后，将 MR 叠层与实际展项和保护现场结合，模拟沉船原貌与打捞过程。</p>
+   <p><strong>近期</strong><span><b>内容验证与原型筛选</b>　基于三档网页体验收集玩家反馈，识别具有较高参与度的叙事情节与交互机制，筛选适合VR、MR转化的内容。</span></p>
+   <p><strong>中期</strong><span><b>轻量原型与小规模试点</b>　开发单人水下调查VR任务，以及1—2件代表性文物的手机AR叙事内容，开展小规模用户测试并评估投入成本、体验效果与教育价值。</span></p>
+   <p><strong>远期</strong><span><b>沉浸式产品拓展与持续运营</b>　在试点验证及场馆授权基础上，探索多人协作VR、主题研学专场及MR展厅应用，通过主题任务更新与差异化体验产品拓展长期运营空间。</span></p>
   </div></div>
+  <div class="document-prose"><h3>阶段价值</h3><p>以网页游戏完成内容验证与用户积累，以VR深化具身参与和多人协作，以MR拓展真实文物的情境阐释，推动单一数字叙事产品向多层次、可持续运营的文化体验体系发展。</p></div>
  </section>
  <section id="roadmap" class="chapter chapter-wide">
   <p class="eyebrow">幕后 / 实施计划</p><h2>分阶段实施与团队分工</h2>
