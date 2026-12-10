@@ -555,3 +555,66 @@ table th,table td{line-height:1.65;padding-block:.75rem;word-break:normal}
 .digital-background-examples p{color:var(--soft);line-height:1.85}
 @media(max-width:650px){.digital-background-examples{grid-template-columns:minmax(0,1fr)}}
 
+/* Evaluation and budget: scoped extension of the existing editorial layout. */
+#evaluation .review-content,#budget .review-content{min-width:0;grid-column:2;grid-row:1;display:grid;gap:1em}
+.review-content>p{margin:0;color:var(--soft)}.review-content .review-note{font-size:.86em;color:var(--soft);line-height:1.7}
+.review-content table{width:100%;table-layout:auto;border-collapse:collapse;min-width:0}
+.review-content table th,.review-content table td{text-align:left;vertical-align:top;border-bottom:1px solid rgba(174,200,206,.18);padding:.7em .55em .7em 0;line-height:1.6;font-size:.9em;color:var(--soft)}
+.review-content table th{color:#d4bc8c;font-weight:650}.review-content table th:first-child{min-width:5em}
+.review-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.review-cards article{min-width:0;border-top:1px solid rgba(174,200,206,.2);padding:.9em 0}
+.review-cards h4,.review-content h4{font-family:var(--serif);font-size:clamp(20px,1.8vw,28px);margin:0 0 .45em;color:var(--ink);line-height:1.35}
+.review-cards p{margin:0;color:var(--soft);line-height:1.7;font-size:.9em}
+.review-cards b,.review-content strong{color:#d4bc8c}.review-metrics article>b{display:block;font-weight:700;font-size:clamp(26px,3vw,40px);margin-bottom:.3em}
+.review-four{grid-template-columns:repeat(4,minmax(0,1fr))}.review-core{background:#102f3a;border:1px solid rgba(174,200,206,.2);padding:1em;border-radius:12px;text-align:center}
+.review-budget-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1.3em;align-items:start}
+.review-budget-grid .cost-visual{min-width:0}.review-budget-grid .meter-line{grid-template-columns:minmax(0,1fr) minmax(35px,.65fr) auto;font-size:.78em;gap:.35em}.review-budget-grid meter{width:100%}
+.review-sim{border:1px solid rgba(174,200,206,.2);border-radius:18px;background:#102f3a}
+.review-sim .sim-inputs label{display:flex;justify-content:space-between;gap:.5em;align-items:baseline}
+.review-sim .sim-inputs output{font-weight:600;color:#d4bc8c;white-space:nowrap}
+.review-reset{margin-top:1em;border:1px solid #90b0b5;border-radius:6px;background:transparent;color:var(--ink);padding:.5em .9em;font:inherit;cursor:pointer}
+.review-reset:hover{background:#234650}.review-coverage,.review-breakeven{grid-column:1/-1;min-width:0}.review-coverage label{display:flex;justify-content:space-between}.review-coverage meter{width:100%;height:1em}.review-breakeven{padding:.8em 1em;background:#0b2631;border-radius:10px;color:var(--soft)}.review-breakeven strong{color:#d4bc8c}
+.review-scenario-bars{display:grid;gap:.7em}.review-bar-row{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,4fr);gap:.6em;align-items:center}.review-bar{display:block;min-height:1em;border-radius:3px;margin:4px 0;font-size:.75em;white-space:nowrap}.review-bar.cost{background:#49636c;color:white;padding-left:.4em}.review-bar.income{background:#d4bc8c}.review-bar-row small{color:var(--soft)}
+@media(max-width:950px){.review-budget-grid{grid-template-columns:1fr}.review-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#evaluation .review-content,#budget .review-content{grid-column:1;grid-row:auto}.review-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.review-content table th,.review-content table td{font-size:14px;min-width:0}.review-content .table-wrap{overflow-x:auto}.review-content table{min-width:380px}.review-metrics article>b{font-size:27px}}
+@media(max-width:380px){.review-cards{grid-template-columns:1fr}}
+
+/* Keep all newly introduced report elements on the established dark water surface. */
+#evaluation .review-content .table-wrap,#budget .review-content .table-wrap,
+#evaluation .review-content table,#budget .review-content table,
+#evaluation .review-content table :is(thead,tbody,tfoot,tr,th,td),
+#budget .review-content table :is(thead,tbody,tfoot,tr,th,td){
+ background:transparent!important;box-shadow:none;
+}
+#evaluation .review-content table th,#budget .review-content table th{color:#dcc599}
+#evaluation .review-content table td,#budget .review-content table td{color:#bcd4d8}
+#evaluation .review-content table thead th,#budget .review-content table thead th{border-bottom:1px solid rgba(203,221,223,.33);padding-top:.35em}
+#evaluation .review-content table tbody tr:last-child :is(th,td),#budget .review-content table tbody tr:last-child :is(th,td){border-bottom-color:rgba(203,221,223,.28)}
+#budget .review-budget-grid .meter-line{color:#bcd4d8}
+#budget .review-budget-grid .meter-line b{color:#dcc599}
+#budget .review-budget-grid meter::-webkit-meter-bar,#budget .review-coverage meter::-webkit-meter-bar{background:#284955;border:0;border-radius:4px}
+#budget .review-budget-grid meter::-webkit-meter-optimum-value,#budget .review-coverage meter::-webkit-meter-optimum-value{background:#c9ad78;border-radius:4px}
+#budget .review-budget-grid meter::-moz-meter-bar,#budget .review-coverage meter::-moz-meter-bar{background:#c9ad78}
+#budget .review-sim .sim-output dt,#budget .review-sim .sim-inputs label,#budget .review-coverage label{color:#bcd4d8}
+#budget .review-sim .sim-output dd,#budget .review-sim .sim-inputs output,#budget .review-coverage b{color:#dcc599}
+#budget .review-sim .sim-output dd.deficit{color:#e1a58e}
+#budget .review-sim .review-reset{color:#dcebed;border-color:#74939c}
+#budget .review-sim .sim-inputs input::-webkit-slider-runnable-track{background:#365764}
+#budget .review-sim .sim-inputs input::-moz-range-track{background:#365764}
+#budget .review-sim .sim-inputs input::-webkit-slider-thumb{background:#d4bc8c}
+#budget .review-sim .sim-inputs input::-moz-range-thumb{background:#d4bc8c}
+#budget .review-scenario-bars .review-bar.cost{background:#34535e;color:#dcebed}
+#budget .review-scenario-bars .review-bar.income{background:#c9ad78}
+
+/* Compact typography for the cash-recovery simulator only. */
+#budget .review-sim{font-size:clamp(15px,1.2vw,19px);line-height:1.6;gap:clamp(12px,1.5vw,22px);padding:clamp(16px,2vw,30px)}
+#budget .review-sim h3{font-size:clamp(20px,1.65vw,26px);line-height:1.35}
+#budget .review-sim p{font-size:clamp(15px,1.15vw,18px);line-height:1.65}
+#budget .review-sim .sim-inputs label,#budget .review-sim .sim-inputs output{font-size:clamp(15px,1.1vw,18px);line-height:1.5}
+#budget .review-sim .sim-output dt{font-size:clamp(14px,1vw,17px)}
+#budget .review-sim .sim-output dd{font-size:clamp(23px,2vw,30px);line-height:1.3}
+#budget .review-sim .review-reset{font-size:clamp(14px,1vw,16px)}
+#budget .review-sim .review-coverage,#budget .review-sim .review-breakeven{font-size:clamp(15px,1.15vw,18px);line-height:1.6}
+#budget .review-sim .review-breakeven strong{font-size:1.15em}
+#budget .review-sim .review-note{font-size:clamp(13px,1vw,16px)}
+@media(max-width:650px){#budget .review-sim .sim-output{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}

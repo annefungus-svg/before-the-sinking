@@ -26,6 +26,37 @@
 @media(max-width:850px){.document-prose > .museum-practices{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:650px){.document-prose > :is(.museum-practices,.practice-analysis,.value-response){grid-column:1}}
 @media(max-width:650px){.document-prose > .digital-background-examples{grid-column:1}}
+.document-prose > .value-comparison{grid-column:2;min-width:0}.value-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-bottom:1.2em}.value-images figure{margin:0;min-width:0}.value-images img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}.value-images figcaption{color:var(--soft);margin-top:.4em;line-height:1.5}.value-comparison table{width:100%;border-collapse:collapse;table-layout:fixed;color:var(--soft);font-size:inherit;line-height:1.6}.value-comparison th,.value-comparison td{padding:.7em .5em .7em 0;border-bottom:1px solid rgba(190,220,225,.15);vertical-align:top;text-align:left;overflow-wrap:anywhere}.value-comparison th{color:var(--gold,#d4bc8c);font-weight:650}.value-comparison th:first-child{width:21%}.value-comparison th:nth-child(2){width:31%}.value-comparison td:last-child{color:var(--ink)}@media(max-width:650px){.document-prose > .value-comparison{grid-column:1}.value-comparison table{font-size:clamp(13px,3.5vw,16px)}.value-images figcaption{font-size:.85em}}
+
+#project-value{display:grid;grid-template-columns:minmax(0,.39fr) minmax(0,1fr);gap:clamp(22px,3vw,48px);align-items:start;background:#102f3a;border-radius:18px;padding:clamp(24px,3vw,44px);border:1px solid rgba(178,210,216,.13);box-shadow:0 12px 36px #071c2320;max-width:none}
+#project-value>h3{font-family:var(--serif);font-size:clamp(27px,3.1vw,43px);line-height:1.2;letter-spacing:0;word-break:normal;color:var(--ink);margin:0;max-width:none}
+#project-value .value-content{grid-column:2;min-width:0;display:flex;flex-direction:column;gap:clamp(18px,2vw,28px);font-size:clamp(16px,1.65vw,23px);line-height:1.65}
+#project-value .value-intro,#project-value .value-conclusion p{margin:0;color:#aec8ce;line-height:1.65}
+#project-value .value-images{margin:0;gap:14px}
+#project-value .value-images img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+#project-value .value-images figcaption{font-size:clamp(14px,1.45vw,20px);letter-spacing:0;line-height:1.45;color:#aec8ce}
+#project-value .value-comparison{margin:0}
+#project-value table{font-size:clamp(14px,1.5vw,21px);line-height:1.45;background:transparent;color:#aec8ce;min-width:0}
+#project-value table th,#project-value table td{padding:.65em .65em .65em 0;vertical-align:top;border-bottom:1px solid rgba(174,200,206,.11);line-height:1.45;background:transparent;white-space:normal;overflow-wrap:anywhere}
+#project-value table th{color:#d4bc8c;font-weight:650}
+#project-value table td:last-child{color:#dcebed;font-weight:500;padding-right:0}
+#project-value .value-conclusion{border-top:1px solid rgba(174,200,206,.24);padding-top:1em;color:#dcebed}
+#project-value .value-conclusion strong{display:block;font-weight:700;margin-bottom:.2em}
+@media(max-width:800px){#project-value{grid-template-columns:1fr;gap:18px}#project-value>h3,#project-value .value-content{grid-column:1;grid-row:auto}#project-value>h3{font-size:27px}#project-value .value-content{font-size:16px}}
+@media(max-width:480px){#project-value{padding:15px}#project-value table{font-size:12px}#project-value .value-images figcaption{font-size:12px}#project-value table td,#project-value table th{padding:.6em .3em .6em 0}}
+
+/* Integrate the practice analysis into the museum-practices section. */
+#museum-practices > .practice-callout{grid-column:2;min-width:0;background:#102f3a;border-radius:18px;border:1px solid rgba(178,210,216,.14);padding:clamp(20px,2.8vw,40px);margin-top:.6em;display:grid;gap:1em}
+#museum-practices .practice-callout>h4{font:650 clamp(22px,2.3vw,32px)/1.35 var(--serif);color:var(--ink);margin:0}
+#museum-practices .practice-callout>p{margin:0;color:var(--soft);line-height:1.75}
+#museum-practices .practice-callout .practice-analysis{display:grid;gap:1em;margin:0}
+#museum-practices .practice-callout .practice-analysis article{padding-top:.8em}
+#museum-practices .practice-callout .practice-analysis h4{font-size:clamp(20px,1.8vw,27px)}
+/* Restore the original page's heading/content alignment and transparent surface. */
+#project-value{grid-template-columns:minmax(130px,.43fr) minmax(0,1.57fr);gap:.75em clamp(16px,3vw,48px);background:none;border:0;border-radius:0;box-shadow:none;padding:1.1em 0 0;align-items:start}
+#project-value>h3{font-family:var(--serif);font-size:max(22px,clamp(19px,2vw,27px));line-height:1.35;grid-column:1;grid-row:1}
+#project-value .value-content{grid-column:2;grid-row:1}
+@media(max-width:650px){#museum-practices > .practice-callout{grid-column:1;padding:clamp(16px,4vw,25px)}#project-value{grid-template-columns:1fr;gap:.7em}#project-value>h3,#project-value .value-content{grid-column:1;grid-row:auto}}
 </style>
 </head>
 <body>
@@ -33,7 +64,7 @@
 <a class="skip-link" href="#background">跳到项目正文</a>
 <header class="mast">
  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">Ⅰ</span><span>沉没之前<small>BEFORE THE SINKING</small></span></a>
- <nav aria-label="站内导航"><a href="#background">项目</a><a href="#audience">受众</a><a href="#marketing">营销</a><a href="#roadmap">实施</a><a href="#budget">预算</a></nav>
+ <nav aria-label="站内导航"><a href="#top">项目</a><a href="#audience">受众</a><a href="#marketing">营销</a><a href="#roadmap">实施</a><a href="#budget">预算</a></nav>
  <a class="launch" href="../index.html">体验游戏 <span aria-hidden="true">↗</span></a>
 </header>
 <main id="top">
@@ -105,16 +136,19 @@
 <article><figure><img src="https://p8.itc.cn/q_70/images03/20210929/32fbf88bcf56468c9c4f96598ef0c5bd.png" alt="《丝路船奇》VR体验" loading="lazy" referrerpolicy="no-referrer"></figure><h4>《丝路船奇》VR体验</h4><p>再现古代泉州港口、商船出航、船员生活、海上风浪与沉船等历史情境，使观众沉浸于古代航海历程。</p><small>历史场景复原 · 航海沉浸</small></article>
 <article><figure><img src="https://p6.itc.cn/q_70/images03/20210929/2d27092ec5d44806880cd9197e43668e.png" alt="海底世界VR体验" loading="lazy" referrerpolicy="no-referrer"></figure><h4>海底世界VR体验</h4><p>利用虚拟深海场景、手柄照明与动作反馈，使观众自主探索海底环境和海洋生物。</p><small>海洋空间 · 感官互动</small></article>
 <article><figure><img src="assets/feedback-study.webp" alt="线上展览与研学教育" loading="lazy" referrerpolicy="no-referrer"></figure><h4>线上展览与研学教育</h4><p>通过线上展览扩大文化资源的可达性，并将航海地理、水下考古和文物保护融入专题教育及实践活动。</p><small>远程传播 · 教育实践</small></article>
-</div><p class="practice-sources">资料及图片：<a class="citation" href="https://www.msrmuseum.com/News/Detailed/1439" target="_blank" rel="noreferrer">馆方基本陈列介绍</a> · <a class="citation" href="https://www.sohu.com/a/492894984_121107011" target="_blank" rel="noreferrer">数字展项介绍与图片来源</a> · <a class="citation" href="https://ep.ycwb.com/epaper/ycwb/h5/html5/2023-05/17/content_7_573511.htm" target="_blank" rel="noreferrer">数字化实践报道</a>。以上为馆方已开展的实践，具体开放状态以馆方公告为准。</p></div><div class="document-prose"><h3>现有实践的侧重与进一步拓展空间</h3><p>现有展陈与数字体验已拓展文物的可见性、历史场景的再现与观众的参与方式，但在历史文化的深层阐释、叙事参与及持续性体验方面，仍存在进一步深化的空间。</p><div class="practice-analysis"><article><p class="analysis-kicker">01 · 文化内容</p><h4>从宏观历史到微观社会</h4><p>现有实践较为系统地呈现海上丝绸之路的发展、商船航行、出水文物及考古成果，但普通商人、船员、工匠等历史主体的生活经历、社会关系与情感世界仍有进一步阐释的空间。</p></article>
+</div><p class="practice-sources">资料及图片：<a class="citation" href="https://www.msrmuseum.com/News/Detailed/1439" target="_blank" rel="noreferrer">馆方基本陈列介绍</a> · <a class="citation" href="https://www.sohu.com/a/492894984_121107011" target="_blank" rel="noreferrer">数字展项介绍与图片来源</a> · <a class="citation" href="https://ep.ycwb.com/epaper/ycwb/h5/html5/2023-05/17/content_7_573511.htm" target="_blank" rel="noreferrer">数字化实践报道</a>。以上为馆方已开展的实践，具体开放状态以馆方公告为准。</p><aside class="practice-callout" aria-labelledby="practice-callout-title"><h4 id="practice-callout-title">现有实践的侧重与进一步拓展空间</h4><p>现有展陈与数字体验已拓展文物的可见性、历史场景的再现与观众的参与方式，但在历史文化的深层阐释、叙事参与及持续性体验方面，仍存在进一步深化的空间。</p><div class="practice-analysis"><article><p class="analysis-kicker">01 · 文化内容</p><h4>从宏观历史到微观社会</h4><p>现有实践较为系统地呈现海上丝绸之路的发展、商船航行、出水文物及考古成果，但普通商人、船员、工匠等历史主体的生活经历、社会关系与情感世界仍有进一步阐释的空间。</p></article>
 <article><p class="analysis-kicker">02 · 叙事组织</p><h4>从场景再现到故事建构</h4><p>现有VR已实现港口、航海、沉船等历史情境的再现，数字展陈也能够呈现单件文物的历史信息。如何以文物为叙事媒介，将不同时空中的历史事件、人物经历与考古发现组织为连贯的故事，仍值得探索。</p></article>
 <article><p class="analysis-kicker">03 · 参与体验</p><h4>从感官互动到叙事参与</h4><p>现有数字项目已具备体感交互、自主浏览与空间探索等功能，但在公开介绍中，较少体现玩家基于任务目标作出选择、承担决策后果，并通过自主行动推动叙事进程的体验机制。</p></article>
 <article><p class="analysis-kicker">04 · 教育方式</p><h4>从知识获取到证据探究</h4><p>现有展陈与研学活动已提供丰富的海丝文化和考古知识。还可进一步模拟历史研究与考古解释的过程，使参与者主动提出问题、观察证据、形成假设，并认识历史解释的多样性与不确定性。</p></article>
-<article><p class="analysis-kicker">05 · 传播与应用</p><h4>从单次体验到持续性参与</h4><p>线上展览已突破部分实体展陈的空间限制，馆内数字项目也丰富了现场体验。进一步拓展的方向是形成无需专用头显、可重复体验、可分龄适配的完整叙事产品，使文化参与进入家庭、学校及日常休闲场景。</p></article></div><p>文化遗产活化不仅需要解决历史如何被看见、被再现的问题，也需要进一步探索历史如何被理解、被感受、被参与和被主动解释。</p></div><div class="document-prose"><h3>从数字化展示到游戏化叙事</h3><p>基于上述活化基础与拓展空间，《沉没之前》不以重复复原航海或海底场景为目标，而是以南海Ⅰ号出水文物为叙事媒介，以角色代入、自主探索、历史回闪与证据推理为体验机制，将历史知识、人物故事、情感体验和考古认知融入完整的游戏过程，探索文化遗产由数字化展示向游戏化叙事转化的新路径。</p></div>
-  <div class="document-prose" id="project-value"><h3>本项目的差异化价值</h3><div class="value-response"><article><p class="analysis-kicker">01 · 文化内容</p><h4>内容深化</h4><p>以六类独立器物线索呈现生产、贸易、技术、生活与信仰，融入普通航海者的情感经验。</p></article>
-<article><p class="analysis-kicker">02 · 叙事组织</p><h4>叙事创新</h4><p>以文物触发历史回闪，构建现代考古与南宋历史交替的双时空叙事。</p></article>
-<article><p class="analysis-kicker">03 · 参与体验</p><h4>体验深化</h4><p>通过角色代入、有限气量、自主探索及线索解锁，使玩家参与叙事进程。</p></article>
-<article><p class="analysis-kicker">04 · 教育方式</p><h4>探究式学习</h4><p>通过调查手记、证据收集与开放式结案，引导玩家自主形成历史解释。</p></article>
-<article><p class="analysis-kicker">05 · 传播应用</p><h4>传播拓展</h4><p>以低门槛网页游戏和三档体验设计拓展家庭、校园、研学及青年休闲场景。</p></article></div><p>从观看历史、感受历史，到主动探索历史、理解历史与解释历史。本项目并非替代现有展陈，而是通过游戏化叙事补充文化阐释、参与体验与传播应用。</p></div>
+<article><p class="analysis-kicker">05 · 传播与应用</p><h4>从单次体验到持续性参与</h4><p>线上展览已突破部分实体展陈的空间限制，馆内数字项目也丰富了现场体验。进一步拓展的方向是形成无需专用头显、可重复体验、可分龄适配的完整叙事产品，使文化参与进入家庭、学校及日常休闲场景。</p></article></div><p>文化遗产活化不仅需要解决历史如何被看见、被再现的问题，也需要进一步探索历史如何被理解、被感受、被参与和被主动解释。</p></aside></div><div class="document-prose" id="project-value"><h3>从文化展示到历史世界的自主探索</h3>
+<div class="value-content"><p class="value-intro">在现有展陈与数字体验的基础上，《沉没之前》以网页游戏为载体，将文化知识转化为具有叙事目标、探索过程与判断空间的互动体验，进一步拓展南海Ⅰ号的文化阐释与公众参与方式。</p>
+<div class="value-images"><figure><img src="comparison-vr.webp" alt="《丝路船奇》VR体验现场" loading="lazy"><figcaption>现有实践 · 数字化历史场景体验</figcaption></figure><figure><img src="comparison-game.webp" alt="《沉没之前》水下探索实机截图" loading="lazy"><figcaption>本项目 · 任务驱动的自主调查</figcaption></figure></div>
+<div class="value-comparison"><table aria-label="现有博物馆实践与本项目的价值对照"><colgroup><col style="width:21%"><col style="width:31%"><col style="width:48%"></colgroup><thead><tr><th scope="col">价值维度</th><th scope="col">现有实践主要侧重</th><th scope="col">《沉没之前》的拓展</th></tr></thead><tbody>
+<tr><th scope="row">文化内容</th><td>海丝贸易、文物价值、航海历程与考古成果</td><td>通过六类线索深入微观历史，呈现普通航海者的生活处境与情感经验。</td></tr>
+<tr><th scope="row">叙事组织</th><td>专题化展陈与典型历史场景再现</td><td>以出水文物触发历史回闪，构建水下调查与南宋历史交替的叙事结构。</td></tr>
+<tr><th scope="row">参与体验</th><td>感官沉浸、体感交互与研学实践</td><td>通过有限气量、自主探索、证据收集与开放式推理，赋予玩家探索决策权。</td></tr>
+<tr><th scope="row">传播应用</th><td>实体展陈、线上展览与专题教育活动</td><td>无需专用VR头显，支持重复体验、分龄参与及家庭、校园等多元使用场景。</td></tr>
+</tbody></table></div><div class="value-conclusion"><strong>从观看历史、感受历史，到主动探索历史、理解历史与解释历史。</strong><p>项目并非替代现有展陈，而是通过游戏化叙事补充文化阐释、参与体验与传播应用，将南海Ⅰ号转化为一个可探索、可理解、可感受的历史世界。</p></div></div></div>
  </section>
  <section id="audience" class="chapter chapter-wide">
   <p class="eyebrow">目标受众与需求分析</p><h2>三类受众与分层体验</h2>
@@ -220,14 +254,14 @@
    <article><h3>长期馆际合作</h3><p>以专题内容互推和线索卡试水。积累观众反馈后，再探索跨馆集章、联合研学和海丝主题参观路线。</p><dl class="pair-list"><dt>泉州海外交通史博物馆</dt><dd>市舶司、香料贸易、祈风与航线，可共同策划海上贸易与航海文化专题。</dd><dt>中国（海南）南海博物馆</dt><dd>瓷器、船上生活，可共同策划海上沉船与出水文物专题。</dd><dt>广东省博物馆</dt><dd>钱币、商品流通，可联动海上贸易与岭南历史专题。</dd><dt>广州海事博物馆</dt><dd>港口、航线与航海技术，可联动海洋交通专题。</dd></dl></article>
   </div>
   <section id="campus" class="feedback-subsection split">
-  <div class="copy"><h3>沉船档案公开日</h3><p class="lead">先从高校社团和课程展示启动，以一场小规模快闪验证讨论和试玩流程。</p>
+  <div class="copy"><h3>沉船档案公开日</h3><p class="lead">以广东海上丝绸之路博物馆为拟合作场景，争取结合馆内公共教育活动开展小规模试玩；合作落实前可通过高校社团和课程展示预试。</p>
    <ol class="numbered">
     <li><b>招募调查员</b>　入口领取线索卡，扫码选择模式。</li>
     <li><b>现场调查</b>　看真实考古背景，进入实机，观察一件代表性器物。</li>
     <li><b>证据讨论</b>　分组分享各自判断，主持人追问「哪些结论还需要证据？」</li>
     <li><b>到馆延伸</b>　给出展品寻找提示及反馈入口。</li>
    </ol>
-   <p>场地可优先考虑高校社团、校内文化空间或合作体验门店。首轮记录体验完成情况和讨论反馈。</p>
+   <p>正式试点优先与馆方协商公共教育空间及活动时段；未获许可前，仅在校园或线上开展独立预试。首轮记录体验完成情况和讨论反馈。</p>
   </div>
   <figure class="paper-motif"><img src="assets/school.webp" width="1050" height="750" loading="lazy" alt="金色剪纸风格校园建筑"></figure>
   </section>
@@ -241,7 +275,7 @@
    <article><h3>解谜娱乐</h3><p>与剧本杀社群或限定门店合作刺激模式试玩、城市打卡和主持人带领的证据讨论。</p></article>
   </div>
   
-  <div class="document-prose"><h3>合作推进条件</h3><p>先与文博内容创作者、高校和解谜社群开展内容互推与小规模试玩，形成验证记录后再联系品牌做主题海报或体验角。联名装备和研学营等投入较高的内容，按合作资源、执行成本和体验反馈另行评估。</p></div>
+  <div class="document-prose"><h3>合作推进条件</h3><p>优先与馆方沟通联合传播与公共教育活动，结合文博内容创作者、高校和解谜社群开展内容互推及预试，形成验证记录后再探索品牌合作。联名装备和研学营等投入较高的内容，按合作资源、执行成本和体验反馈另行评估。</p></div>
  </section>
  <section id="merch" class="chapter chapter-wide">
   <p class="eyebrow">营销方案·第四阶段</p><h2>文创衍生与主题餐饮</h2><h3 class="clue-heading">六类线索主题文创</h3>
@@ -283,73 +317,18 @@
   <p class="eyebrow">幕后 / 实施计划</p><h2>分阶段实施与团队分工</h2>
   <p class="lead">先测试课程作品的可用性和教学表达，再按反馈推进上线、馆内试点和长期衍生。</p>
   <ol class="roadmap">
-   <li><b>第 1 周</b><h3>准备</h3><p>史实审校、设备测试、宣发物料、联络潜在合作方。</p><p><strong>产出</strong>　预告片、线索卡、试玩入口与合作沟通材料。</p></li>
-   <li><b>第 2 周</b><h3>预热</h3><p>发布主题预告和线索卡，邀请首批校园及社群玩家。</p><p><strong>产出</strong>　预热内容与首批用户反馈。</p></li>
+   <li><b>第 1 周</b><h3>准备</h3><p>史实审校、设备测试、宣发物料，优先与馆方确认合作意向、场地及设备条件。</p><p><strong>产出</strong>　预告片、线索卡、试玩入口与合作沟通材料。</p></li>
+   <li><b>第 2 周</b><h3>预热</h3><p>发布主题预告和线索卡，面向博物馆潜在观众及线上社群招募试玩者；校园作为前期预试渠道。</p><p><strong>产出</strong>　预热内容与首批用户反馈。</p></li>
    <li><b>第 3–4 周</b><h3>上线与复盘</h3><p>组织试玩，比较三档完局率和操作问题，复盘渠道转化。</p><p><strong>产出</strong>　参与数据、试玩反馈和分享内容。</p></li>
-   <li><b>第 5 周起</b><h3>线下试点</h3><p>争取馆内展签扫码，经获许可后测试核物清单和主题活动。</p><p><strong>产出</strong>　核物清单和线下活动记录。</p></li>
+   <li><b>第 5 周起</b><h3>线下试点</h3><p>与馆方确认场地、设备、展签扫码及活动许可后，开展馆内核物清单和主题活动试点；未获许可则顺延。</p><p><strong>产出</strong>　核物清单和线下活动记录。</p></li>
    <li><b>长尾运营</b><h3>延伸</h3><p>馆际联动、联名物料、限量文创、主题餐饮及 VR / MR。</p><p><strong>产出</strong>　联动内容、文创样品与活动复盘。</p></li>
   </ol>
   <div class="editorial-grid five roles">
    <article><h3>内容与审校</h3><p>历史素材、对白、注释与史实边界。</p></article><article><h3>产品与技术</h3><p>体验流程、网页运行、手记与兼容性。</p></article><article><h3>视觉与宣传</h3><p>海报、线索卡、预告和社交平台内容。</p></article><article><h3>渠道与合作</h3><p>馆方、学校、研学、门店与品牌对接。</p></article><article><h3>活动与数据</h3><p>现场组织、效果指标和观众反馈。</p></article>
   </div>
  </section>
- <section id="evaluation" class="chapter chapter-wide">
-  <p class="eyebrow">效果评估与风险控制</p><h2>效果评估与风险控制</h2>
-  <div class="evaluation-grid">
-   <div class="table-wrap"><table><caption>首轮评估指标</caption><thead><tr><th scope="col">目标</th><th scope="col">记录方法</th></tr></thead><tbody>
-    <tr><th scope="row">传播触达</th><td>浏览量、互动量、分享量</td></tr>
-    <tr><th scope="row">进入游戏</th><td>入口点击、游戏启动，按渠道区分</td></tr>
-    <tr><th scope="row">学习与体验</th><td>分模式完局率，试玩后复述一件器物与一条证据边界</td></tr>
-    <tr><th scope="row">线上到馆</th><td>获许可后记录核物清单生成与展厅核验参与</td></tr>
-    <tr><th scope="row">合作扩展</th><td>实际合作机构与联合活动参与</td></tr>
-    <tr><th scope="row">衍生需求</th><td>文创领取量、预售意向、餐饮快闪反馈</td></tr>
-   </tbody></table></div>
-   <div class="risk-list"><h3>风险与对应措施</h3><dl class="pair-list">
-    <dt>史实与教育</dt><dd>核对断代、数字与资料，标注情境演绎和文物复原。沉没原因保留多个解释。</dd>
-    <dt>合作与素材</dt><dd>先确认馆方许可及影像、照片、品牌标识授权，再做布点与公开传播。</dd>
-    <dt>预算与库存</dt><dd>先小批打样与预售，餐饮以短期快闪测试，VR / MR 单独立项。</dd>
-    <dt>设备体验</dt><dd>测试手机横屏与电脑、加载失败回退及低性能环境，保留可直接阅读的页面。</dd>
-    <dt>未成年人</dt><dd>避免过度惊吓。试点反馈不收集姓名、学校等可识别个人信息。</dd>
-   </dl></div>
-  </div>
-  <p class="section-note">首轮采集基线，分开记录各渠道和体验模式。本页列出的是评估口径。</p>
-  <div class="document-prose"><h3>按体验阶段统计与复盘</h3><p>线上指标按渠道和模式分开计算。启动率以游戏入口点击为分母，完局率以启动为分母。核物试点以领取清单的参与者为基础，分别记录到馆核验人数和现场反馈。合作影响及衍生需求结合实际联动活动、样品领取、预售意向或快闪反馈复盘。</p></div>
- </section>
- <section id="budget" class="chapter chapter-wide">
-  <p class="eyebrow">成本预算与回收测算</p><h2>首轮预算与回收模型</h2>
-  <p class="lead">人民币估算。首轮范围为现有网页、基础宣发、一次高校快闪与少量文创样品。校方提供场地和设备，团队自行制作内容。</p>
-  <div class="cost-layout">
-   <div class="table-wrap"><table id="cost-table"><caption>首轮现金预算 · 估算</caption><thead><tr><th scope="col">项目</th><th scope="col">测算口径</th><th scope="col">金额</th></tr></thead><tbody>
-    <tr><th scope="row">网页运行与测试</th><td>域名、托管余量及兼容测试机动</td><td>¥600</td></tr>
-    <tr><th scope="row">传播物料制作</th><td>30 秒预告、图文、原创配图与素材支出</td><td>¥1,100</td></tr>
-    <tr><th scope="row">A3 预热海报</th><td>10 张 × ¥25，短版按公开印厂同类价估算</td><td>¥250</td></tr>
-    <tr><th scope="row">线索卡</th><td>200 张 × ¥2，卡纸小批量预算</td><td>¥400</td></tr>
-    <tr><th scope="row">高校快闪</th><td>展陈物料、执行耗材与校内运输</td><td>¥950</td></tr>
-    <tr><th scope="row">文创试样</th><td>瓷杯、香薰和挂件样品与包装</td><td>¥500</td></tr>
-    <tr><th scope="row">小额推广</th><td>首轮小范围内容投放预留</td><td>¥400</td></tr>
-    <tr><th scope="row">预备金</th><td>小计 ¥4,200 × 10%</td><td>¥420</td></tr>
-   </tbody><tfoot><tr><th scope="row" colspan="2">合计</th><td>¥4,620</td></tr></tfoot></table></div>
-   <aside class="cost-visual" aria-label="现金预算分布">
-    <h3>预算投向 <strong>¥4,620</strong></h3>
-    <div class="meter-line"><span>内容与推广</span><meter min="0" max="4620" value="1500">1500</meter><b>¥1,500</b></div>
-    <div class="meter-line"><span>快闪执行</span><meter min="0" max="4620" value="950">950</meter><b>¥950</b></div>
-    <div class="meter-line"><span>印刷与试样</span><meter min="0" max="4620" value="1150">1150</meter><b>¥1,150</b></div>
-    <div class="meter-line"><span>网页与预备</span><meter min="0" max="4620" value="1020">1020</meter><b>¥1,020</b></div>
-    <p>团队工时另按 70 小时 × ¥60 估值，计入后总经济成本为 <strong>¥8,820</strong>。首轮现金模型不纳入馆方布点、餐饮设备、VR / MR 和量产库存。</p>
-    <p class="source">市场对照为短版彩印公开价、静态站公开计费与同类定制陶瓷杯起订价。卡片多款、包装、模具和运费按本案估算，打样后重算。</p>
-    <div class="source-links"><a href="https://www.accea.com.cn/poster/" target="_blank" rel="noreferrer">海报公开价</a><a href="https://www.accea.com.cn/postcard/" target="_blank" rel="noreferrer">卡片印刷</a><a href="https://www.netlify.com/pricing/" target="_blank" rel="noreferrer">托管计费</a><a href="https://www.6hpromos.com/site/class/131/0?craft=%E5%BD%A9%E8%89%B2%E7%83%A4%E8%8A%B1" target="_blank" rel="noreferrer">同类陶瓷定制</a></div>
-   </aside>
-  </div>
-  <section class="simulator" aria-labelledby="sim-title">
-   <div><h3 id="sim-title">试点现金回收模拟</h3><p>网页试玩按免费开放假设。回收模拟采用实际售出的文创贡献及已到账合作支持两类现金流。文创示例按 ¥49 售价 − ¥23 包装及采购 − ¥3 支付与售后预留，每件净贡献 ¥23。</p></div>
-   <div class="sim-inputs">
-    <label for="units">预售件数 <output for="units" id="units-out">100</output></label><input id="units" type="range" min="0" max="350" value="100">
-    <label for="sponsor">到账合作支持 <output for="sponsor" id="sponsor-out">¥1,500</output></label><input id="sponsor" type="range" min="0" max="5000" step="100" value="1500">
-   </div>
-   <dl class="sim-output" aria-live="polite"><div><dt>可回收现金</dt><dd id="recovered">¥3,800</dd></div><div><dt>现金结余</dt><dd id="balance">−¥820</dd></div><div><dt>回本需售</dt><dd id="breakeven">136 件</dd></div></dl>
-   <p class="section-note">计算口径：净贡献 × 销量 ＋ 已到账支持 − ¥4,620。无合作支持时约需售 201 件。合作支持和销量均为情景变量，售卖前仍需确认授权、打样成本、退货与税费。</p>
-  </section>
- </section>
+<section id="evaluation" class="chapter chapter-wide"><p class="eyebrow">效果评估与风险控制</p><h2>效果评估与风险控制</h2><p class="lead">先验证现有网页游戏的体验与文化传播价值，再检验合作和商业需求，据此决定下一阶段投入。</p><div class="document-prose review-block"><h3>五维效果评估</h3><div class="review-content"><div class="table-wrap"><table><thead><tr><th scope="col">评估维度</th><th scope="col">核心指标</th><th scope="col">数据获取方式</th></tr></thead><tbody><tr><th scope="row">传播触达</th><td>曝光量、互动率、试玩入口点击量</td><td>社交平台后台、分渠道访问链接</td></tr><tr><th scope="row">游戏体验</th><td>启动率、完局率、线索获取情况、退出节点</td><td>匿名试玩记录与现场观察；后续完善自动化统计</td></tr><tr><th scope="row">文化感知</th><td>历史知识理解、人物情感共鸣、历史解释能力</td><td>体验前后问卷、结案任务、用户访谈</td></tr><tr><th scope="row">行为转化</th><td>分享意愿、到馆意愿、实际活动参与</td><td>体验后问卷、活动报名及核验记录</td></tr><tr><th scope="row">持续运营</th><td>重复体验意愿、文创购买意向、合作反馈</td><td>用户回访、预售测试及合作活动复盘</td></tr></tbody></table></div><p class="review-note">首轮以平台已有数据、匿名观察记录与简短问卷为主，不将尚未开发的自动化统计作为必要条件。</p></div></div><div class="document-prose review-block"><h3>文化感知效果评估</h3><div class="review-content"><div class="review-cards "><article><h4>认知理解</h4><p>从认识文物到理解历史。<br><b>评估任务：</b>选择一件游戏中发现的文物，说明其用途及背后的历史信息。</p></article><article><h4>情感共鸣</h4><p>从观看历史到感受历史。<br><b>评估任务：</b>描述印象最深刻的历史人物或情节，以及产生该感受的原因。</p></article><article><h4>意义阐释</h4><p>从接受知识到自主解释。<br><b>评估任务：</b>说明沉船判断的证据依据，以及仍无法确定的问题。</p></article></div><p class="review-note">检验文化遗产能否由“可见”向“可感、可理解、可解释”转化。</p></div></div><div class="document-prose review-block"><h3>首轮试点目标</h3><div class="review-content"><p>以博物馆为拟联合推出及试点场景，获馆方许可后开展为期2—4周的小规模测试；合作落实前，通过校园及线上社群进行产品预试。</p><div class="review-cards review-metrics"><article><b>50–100 人</b><h4>有效试玩人数</h4><p>完成至少一个调查任务</p></article><article><b>≥60%</b><h4>游戏完局率</h4><p>以有效启动人数为分母</p></article><article><b>≥70%</b><h4>核心知识理解达标率</h4><p>完成规定的文物理解任务</p></article><article><b>≥80%</b><h4>整体体验满意度</h4><p>满意及以上评价的比例</p></article><article><b>≥30 份</b><h4>有效问卷及反馈</h4><p>支持下一轮产品优化</p></article><article><b>6–10 人</b><h4>深度试玩访谈</h4><p>了解体验问题及原因</p></article></div><p class="review-note">以上为建议性目标，非实际成果。馆内试点兼顾青年、亲子及研学客群；校园预试以青年为主，不直接外推至其他客群。儿童模式须在监护人同意及相关机构配合下专项测试。到馆意愿仅作为辅助观察指标。</p></div></div><div class="document-prose review-block"><h3>用户反馈与产品迭代</h3><div class="review-content"><div class="review-cards review-four"><article><h4>01 · 用户试玩</h4><p>馆内试玩（经许可）、校园预试、线上体验、问卷与访谈</p></article><article><h4>02 · 问题识别</h4><p>分析操作障碍、线索获取、叙事理解与退出原因</p></article><article><h4>03 · 产品优化</h4><p>调整交互引导、线索提示、叙事节奏与分龄表达</p></article><article><h4>04 · 再次验证</h4><p>组织新一轮测试，比较优化前后的体验效果</p></article></div><p>六类独立线索分别记录反馈。若某一线索获取率较低，针对其空间位置、操作指引、信息表达及叙事吸引力进行迭代。</p></div></div><div class="document-prose review-block"><h3>风险识别与控制</h3><div class="review-content"><div class="table-wrap"><table><thead><tr><th scope="col">风险类型</th><th scope="col">主要风险</th><th scope="col">控制措施</th></tr></thead><tbody><tr><th scope="row">历史真实性</th><td>虚构情节被误认史实，沉船原因被过度确定化</td><td>区分史实、合理推演与艺术虚构，标注资料来源，保留开放式历史解释</td></tr><tr><th scope="row">技术与体验</th><td>网页加载失败、操作复杂、设备兼容及版本部署异常</td><td>多设备测试、资源优化、版本备份、部署验收与操作引导</td></tr><tr><th scope="row">素材及文化授权</th><td>文物影像、博物馆标识、联名内容使用不当</td><td>建立素材来源清单，公开运营前确认授权，区分概念方案与已落实合作</td></tr><tr><th scope="row">合作执行</th><td>馆方、学校、品牌及餐饮合作未落实</td><td>优先确认馆方授权、场地及资源；合作未落实时仅开展线上及校园预试，正式馆内活动顺延</td></tr><tr><th scope="row">商业与成本</th><td>文创库存积压、运营收入不足、设备投入过高</td><td>小批量打样、预售验证、分阶段投入，设置成本上限</td></tr><tr><th scope="row">用户与体验安全</th><td>儿童不适、隐私泄露、远期VR眩晕与MR碰撞</td><td>匿名反馈、分龄引导、明确退出机制；试点前完成设备及场地安全测试</td></tr></tbody></table></div><p class="review-note">坚持史实准确、用户体验和文化传播；未获授权或未经试点验证的合作，不进入正式运营。</p></div></div></section>
+<section id="budget" class="chapter chapter-wide"><p class="eyebrow">成本预算与回收测算</p><h2>首轮预算与回收模型</h2><p class="lead">依托已完成的网页原型，采取低成本试点、合作验证与产品深化的递进式投入机制。</p><div class="document-prose review-block"><h3>阶段性投入机制</h3><div class="review-content"><div class="review-cards "><article><h4>近期 · 低成本运营试点</h4><p><b>预算上限 ¥4,620</b><br>基础技术与史实审校通过后，开展网页维护、线上传播、文创打样，并争取馆方支持开展馆内试玩；合作未落实时以校园及线上预试验证产品。</p></article><article><h4>中期 · 合作与商业验证</h4><p>首轮体验获得验证、取得相应合作意向及必要授权后，深化馆内研学、探索馆际联动、联名、预售与餐饮快闪；采用专项预算、预售与合作分担。</p></article><article><h4>远期 · 沉浸式产品深化</h4><p>核心机制经过验证且具备开发资源、场馆许可及专项资金后，独立立项开发单任务VR、手机AR、多人协作及MR。</p></article></div></div></div><div class="document-prose review-block"><h3>首轮现金预算</h3><div class="review-content"><p>以广东海上丝绸之路博物馆为拟联合推出及试点场景。预算按馆方或合作机构可提供基本场地、网络、电源及设备的情景测算，须经双方确认；团队承担策划、制作及执行。若需额外租赁，重新核价并调整试点规模；不重复计算前期研发投入。</p><div class="review-budget-grid"><div class="table-wrap"><table><thead><tr><th scope="col">预算项目</th><th scope="col">测算依据及用途</th><th scope="col">预算</th></tr></thead><tbody><tr><th scope="row">网页运行与测试</th><td>托管预留、兼容性测试、资源优化</td><td>¥600</td></tr><tr><th scope="row">数字传播内容</th><td>预告片、宣传图文、原创配图及素材</td><td>¥1,100</td></tr><tr><th scope="row">实体宣传物料</th><td>A3海报10张×25元、线索卡200张×2元</td><td>¥650</td></tr><tr><th scope="row">馆内试点与用户测试</th><td>场地布置、耗材、反馈收集及运输</td><td>¥950</td></tr><tr><th scope="row">文创样品制作</th><td>少量产品打样及包装测试</td><td>¥500</td></tr><tr><th scope="row">小规模线上推广</th><td>根据自然传播效果分批投放</td><td>¥400</td></tr><tr><th scope="row">预备金</th><td>基础预算4,200元×10%</td><td>¥420</td></tr><tr><th scope="row">合计</th><td>首轮新增现金预算上限</td><td>¥4,620</td></tr></tbody></table></div><div class="cost-visual"><h4>现金投入构成 <strong>¥4,620</strong></h4><div class="meter-line"><span>数字传播</span><meter min="0" max="4620" value="1100">1100</meter><b>¥1,100</b></div><div class="meter-line"><span>场景试点</span><meter min="0" max="4620" value="950">950</meter><b>¥950</b></div><div class="meter-line"><span>宣传物料</span><meter min="0" max="4620" value="650">650</meter><b>¥650</b></div><div class="meter-line"><span>网页测试</span><meter min="0" max="4620" value="600">600</meter><b>¥600</b></div><div class="meter-line"><span>文创打样</span><meter min="0" max="4620" value="500">500</meter><b>¥500</b></div><div class="meter-line"><span>预备金</span><meter min="0" max="4620" value="420">420</meter><b>¥420</b></div><div class="meter-line"><span>线上推广</span><meter min="0" max="4620" value="400">400</meter><b>¥400</b></div></div></div><p class="review-note">策划阶段估算，非供应商实际报价；不含尚未确认的场地设备租赁、馆方专项合作费用、餐饮及VR/MR开发。</p></div></div><div class="document-prose review-block"><h3>预算执行与成本控制</h3><div class="review-content"><div class="table-wrap"><table><thead><tr><th scope="col">投入顺序</th><th scope="col">支出范围</th><th scope="col">预算上限</th><th scope="col">执行原则</th></tr></thead><tbody><tr><th scope="row">基础准备</th><td>网页运行、数字内容制作</td><td>¥1,700</td><td>优先保障核心产品与传播</td></tr><tr><th scope="row">试点验证</th><td>场景试点、实体物料</td><td>¥1,600</td><td>按测试人数与规模投入</td></tr><tr><th scope="row">拓展测试</th><td>文创打样、线上推广</td><td>¥900</td><td>依据反馈决定支出</td></tr><tr><th scope="row">风险预留</th><td>预备金</td><td>¥420</td><td>仅用于实际额外需求</td></tr></tbody></table></div><p>若免费托管及自然传播已满足需求，可减少相关支出。另按新增工时70小时×60元/小时估值，非现金成本约¥4,200，首轮总经济成本估算¥8,820；以实际工时修正，不含前期研发成本。</p></div></div><div class="document-prose review-block"><h3>多层次运营与收入机制</h3><div class="review-content"><div class="review-core"><h4>免费网页游戏</h4><p>文化传播 · 用户积累 · 内容验证</p></div><div class="review-cards review-four"><article><h4>教育服务</h4><p>研学活动、专题课程、配套教学材料及组织服务。<br><b>合作验证后实施</b></p></article><article><h4>文化衍生</h4><p>主题文创、预售产品、联名礼盒及限定餐饮。<br><b>可进行低成本测试</b></p></article><article><h4>机构合作</h4><p>内容共创、活动合作、品牌联名及项目支持。<br><b>需落实合作资源</b></p></article><article><h4>进阶体验</h4><p>VR考古调查、多人协作及MR叙事活动。<br><b>远期产品开发</b></p></article></div><p>免费游戏承担公共教育与文化传播功能，配套产品及服务承担经营收入。首轮不以盈利为必要条件。</p></div></div><div class="document-prose review-block"><h3>现金回收测算基础</h3><div class="review-content"><div class="table-wrap"><table><thead><tr><th scope="col">收入来源</th><th scope="col">情景测算口径</th><th scope="col">实现条件</th></tr></thead><tbody><tr><th scope="row">文创销售</th><td>假设售价49元，综合变动成本26元，净贡献23元/件</td><td>完成打样、需求测试及必要授权</td></tr><tr><th scope="row">专题活动</th><td>活动收入扣除新增执行成本后的净贡献</td><td>由具备相应条件的合作机构组织实施</td></tr><tr><th scope="row">合作支持</th><td>实际到账且可用于首轮运营的资金</td><td>明确合作协议并完成到账</td></tr></tbody></table></div><p class="review-note">不预设销售、付费活动或赞助必然发生。活动增量成本已在净贡献中扣除，不重复计入首轮成本。</p></div></div><section class="simulator review-sim" aria-labelledby="sim-title"><div><h3 id="sim-title">首轮运营现金回收模拟</h3><p>调整实际投入与经营变量，观察不同情景下的现金成本覆盖情况。初始销量、活动场次和合作支持均为零。</p><button type="button" id="reset-sim" class="review-reset">重置测算参数</button></div><div class="sim-inputs"><label for="cash">实际现金投入 <output id="cash-out" for="cash">4620</output></label><input id="cash" type="range" min="1700" max="4620" step="10" value="4620"><label for="units">文创实际销售量 <output id="units-out" for="units">0</output></label><input id="units" type="range" min="0" max="350" step="1" value="0"><label for="events">付费专题活动场次 <output id="events-out" for="events">0</output></label><input id="events" type="range" min="0" max="10" step="1" value="0"><label for="event-net">单场专题活动净贡献 <output id="event-net-out" for="event-net">500</output></label><input id="event-net" type="range" min="0" max="1500" step="50" value="500"><label for="sponsor">已到账合作支持 <output id="sponsor-out" for="sponsor">0</output></label><input id="sponsor" type="range" min="0" max="5000" step="100" value="0"></div><dl class="sim-output" aria-live="polite"><div><dt>现金投入</dt><dd id="cash-total">¥4,620</dd></div><div><dt>可回收现金</dt><dd id="recovered">¥0</dd></div><div><dt>现金结余</dt><dd id="balance">−¥4,620</dd></div></dl><div class="review-coverage"><label for="coverage-meter">现金成本覆盖率 <b id="coverage">0%</b></label><meter id="coverage-meter" min="0" max="100" value="0"></meter></div><div class="review-breakeven"><p>覆盖首轮现金投入所需的文创总销量：<strong id="breakeven">201 件</strong></p><p>在当前销量基础上还需销售 <strong id="remaining-units">201 件</strong>。</p></div><p class="section-note">计算口径：文创实际销量×23元＋活动场次×单场净贡献＋到账支持－实际投入。不含非现金工时成本及远期产品开发费用。</p></section><div class="document-prose review-block"><h3>三种运营情景</h3><div class="review-content"><div class="table-wrap"><table><thead><tr><th scope="col">测算指标</th><th scope="col">保守情景</th><th scope="col">合作试点情景</th><th scope="col">拓展运营情景</th></tr></thead><tbody><tr><th scope="row">文创销售量</th><td>30件</td><td>80件</td><td>150件</td></tr><tr><th scope="row">文创净贡献</th><td>¥690</td><td>¥1,840</td><td>¥3,450</td></tr><tr><th scope="row">专题活动净贡献</th><td>¥0</td><td>¥500</td><td>¥1,500</td></tr><tr><th scope="row">已到账合作支持</th><td>¥0</td><td>¥1,500</td><td>¥2,000</td></tr><tr><th scope="row">合计可回收现金</th><td>¥690</td><td>¥3,840</td><td>¥6,950</td></tr><tr><th scope="row">现金结余</th><td>−¥3,930</td><td>−¥780</td><td>+¥2,330</td></tr><tr><th scope="row">现金成本覆盖率</th><td>14.9%</td><td>83.1%</td><td>150.4%</td></tr></tbody></table></div><div class="review-scenario-bars"><figcaption>现金回收与首轮预算对比（情景估算）</figcaption><div class="review-bar-row"><b>保守</b><div><span class="review-bar cost" style="width:66.47%">投入 ¥4,620</span><span class="review-bar income" style="width:9.928057553956835%"> </span><small>回收 ¥690</small></div></div><div class="review-bar-row"><b>合作试点</b><div><span class="review-bar cost" style="width:66.47%">投入 ¥4,620</span><span class="review-bar income" style="width:55.25179856115108%"> </span><small>回收 ¥3,840</small></div></div><div class="review-bar-row"><b>拓展运营</b><div><span class="review-bar cost" style="width:66.47%">投入 ¥4,620</span><span class="review-bar income" style="width:100.0%"> </span><small>回收 ¥6,950</small></div></div></div><p class="review-note">假定预算全部支出；数据为情景测算而非预测。150件文创需覆盖博物馆游客、线上社群等更广泛客群，不能仅依赖首轮试玩者。若仅靠文创收入，需实际销售至少201件。</p></div></div><div class="document-prose review-block"><h3>持续运营决策</h3><div class="review-content"><div class="review-cards "><article><h4>继续推进</h4><p>体验及文化传播指标基本达标，合作意向明确，再决定进一步投入。</p></article><article><h4>优化验证</h4><p>部分指标未达标时，优先改善叙事与操作，控制新增支出并复测。</p></article><article><h4>暂缓扩张</h4><p>授权、合作资源或需求验证不足时，暂缓文创量产及VR/MR开发。</p></article></div><p>以小规模测试验证产品价值，以阶段性投入控制风险，通过多元合作探索持续运营。</p></div></div></section>
  <footer class="site-end"><p class="eyebrow">南海Ⅰ号数字叙事项目</p><h2>沉没之前</h2><a class="launch" href="../index.html">体验游戏 ↗</a><p>内容依据课程团队《项目介绍》《沉没之前》数字叙事游戏营销方案及现有网页游戏整理。营销物料、产品、餐厅和混合现实图片为概念示意。</p><a href="#top">回到首页 ↑</a></footer>
 </main>
 </body>

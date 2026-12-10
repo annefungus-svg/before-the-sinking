@@ -24,7 +24,7 @@ function paintScroll() {
   needsMeasure = false;
  }
  const pageTop = main.getBoundingClientRect().top + scrollY;
- const current = destinations.findLast(section => pageTop + bounds[scenes.indexOf(section)].top <= scrollY + innerHeight * .48);
+ const current = destinations.findLast(section => section === main || (bounds[scenes.indexOf(section)] && pageTop + bounds[scenes.indexOf(section)].top <= scrollY + innerHeight * .48));
  for (const link of headerLinks) {
   if (link.hash === '#' + current?.id) link.setAttribute('aria-current', 'location');
   else link.removeAttribute('aria-current');
@@ -66,25 +66,28 @@ reduceMotion.addEventListener('change', scheduleScroll);
 scheduleLayout();
 
 const yuan = new Intl.NumberFormat('zh-CN', {style:'currency',currency:'CNY',maximumFractionDigits:0});
-const units = document.getElementById('units');
-const sponsor = document.getElementById('sponsor');
 const term = key => document.getElementById(key);
-function updateBudget() {
- const fixed = 4620;
- const contribution = 23;
- const quantity = units.valueAsNumber;
- const support = sponsor.valueAsNumber;
- const recovered = quantity * contribution + support;
- const remainder = recovered - fixed;
- term('units-out').value = String(quantity);
- term('sponsor-out').value = yuan.format(support);
- term('recovered').textContent = yuan.format(recovered);
- term('balance').textContent = yuan.format(remainder);
- term('balance').classList.toggle('deficit', remainder < 0);
- term('breakeven').textContent = Math.max(0, Math.ceil((fixed - support) / contribution)) + ' 件';
+const budgetFields = ['cash','units','events','event-net','sponsor'];
+function calculateBudget(fixed, quantity, events, eventNet, support) {
+ const recovered = quantity*23 + events*eventNet + support;
+ return {recovered, balance: recovered-fixed, coverage: recovered/fixed*100, totalUnits:Math.max(0,Math.ceil((fixed-events*eventNet-support)/23)), remainingUnits:Math.max(0,Math.ceil((fixed-recovered)/23))};
 }
-units.addEventListener('input', updateBudget);
-sponsor.addEventListener('input', updateBudget);
+function updateBudget() {
+ const values=budgetFields.map(k=>term(k).valueAsNumber);
+ const [fixed,quantity,events,eventNet,support]=values;
+ const r=calculateBudget(...values);
+ budgetFields.forEach((k,i)=>term(k+'-out').value=([0,3,4].includes(i)?yuan.format(values[i]):String(values[i])+(i===1?' 件':' 场')));
+ term('cash-total').textContent=yuan.format(fixed);
+ term('recovered').textContent=yuan.format(r.recovered);
+ term('balance').textContent=yuan.format(r.balance);
+ term('balance').classList.toggle('deficit',r.balance<0);
+ term('coverage').textContent=r.coverage.toFixed(1)+'%';
+ term('coverage-meter').value=Math.min(100,r.coverage);
+ term('breakeven').textContent=r.totalUnits+' 件';
+ term('remaining-units').textContent=r.remainingUnits+' 件';
+}
+budgetFields.forEach(k=>term(k).addEventListener('input',updateBudget));
+term('reset-sim').addEventListener('click',()=>{[4620,0,0,500,0].forEach((v,i)=>term(budgetFields[i]).value=v);updateBudget();});
 updateBudget();
 
 const shipToggle = document.getElementById('ship-toggle');
