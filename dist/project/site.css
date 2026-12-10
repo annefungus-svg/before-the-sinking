@@ -546,3 +546,12 @@ table th,table td{line-height:1.65;padding-block:.75rem;word-break:normal}
 @media(max-width:850px){
  .song-background > .song-examples{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Digital culture cases directly below the background introduction. */
+.digital-background-examples{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);margin-top:clamp(12px,2vw,24px);width:100%;max-width:1030px}
+.digital-background-examples article{min-width:0}
+.digital-background-examples figure{aspect-ratio:16/9;overflow:hidden;border-radius:16px;margin:0}
+.digital-background-examples img{display:block;object-position:center}
+.digital-background-examples p{color:var(--soft);line-height:1.85}
+@media(max-width:650px){.digital-background-examples{grid-template-columns:minmax(0,1fr)}}
+
