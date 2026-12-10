@@ -7,6 +7,11 @@
 <meta name="description" content="《沉没之前》数字叙事游戏项目官网。从南海Ⅰ号的水下调查出发，走进南宋海上贸易与博物馆展厅。">
 <link rel="stylesheet" href="site.css">
 <script defer src="../dive/three.min.js"></script><script defer src="../dive/ship.js"></script><script defer src="site.js"></script><script defer src="water.js"></script>
+<style>
+.document-prose > .digital-background-examples{grid-column:2;grid-row:auto;max-width:none;margin-top:.4rem;gap:clamp(12px,2vw,24px)}
+.document-prose > .digital-background-examples h4{font-size:clamp(18px,1.55vw,23px)}
+@media(max-width:650px){.document-prose > .digital-background-examples{grid-column:1}}
+</style>
 </head>
 <body>
 <canvas id="water-surface" aria-hidden="true"></canvas>
@@ -39,7 +44,7 @@
    <p class="lead">南海Ⅰ号的出水瓷器、金属器和钱币，让一艘南宋远洋商船的生产、贸易、航行与船上生活变得可见。</p>
   </div>
   <figure class="object-plate"><img src="../dive/exhibit-bowl.png" width="1024" height="700" loading="lazy" alt="游戏中的芒口青白瓷碗复原图"><figcaption>芒口青白瓷碗 · 游戏复原</figcaption></figure>
-  <div class="document-prose"><h3>数字技术推动<span class="keep-phrase">博物馆叙事</span>方式转变</h3><p>随着数字技术与文化传播不断融合，博物馆的文化展示方式正在从以实物陈列和知识讲解为主，逐步向数字化、互动化和体验化拓展。通过场景复原、角色参与和互动探索，观众可以进入特定情境，主动发现和理解文物所关联的历史生活与社会关系。</p></div>
+  <div class="document-prose"><h3>数字技术推动<span class="keep-phrase">博物馆叙事</span>方式转变</h3><p>随着数字技术与文化传播不断融合，博物馆的文化展示方式正在从以实物陈列和知识讲解为主，逐步向数字化、互动化和体验化拓展。通过场景复原、角色参与和互动探索，观众可以进入特定情境，主动发现和理解文物所关联的历史生活与社会关系。</p>
   <div class="digital-background-examples song-examples" aria-label="数字化文化展示案例">
    <article>
     <figure><img src="background-jinling-example.webp" width="968" height="726" alt="《金陵图》数字艺术展现场" loading="lazy"></figure>
@@ -51,6 +56,7 @@
     <h4>“数字敦煌”项目</h4>
     <p>通过数字采集、虚拟复原与线上展示，突破文化遗产的空间限制，拓展文化资源的可达性。</p>
    </article>
+  </div>
   </div>
   <div class="document-prose song-background">
    <h3>现有宋代相关内容活化方向</h3>
@@ -317,4 +323,5 @@
 </main>
 </body>
 </html>
+
 
